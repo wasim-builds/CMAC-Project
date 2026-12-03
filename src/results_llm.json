@@ -1,0 +1,224 @@
+{
+  "model": "llama3.2:3b",
+  "summary": {
+    "Monolithic": {
+      "mean_pass_rate": 0.3333333333333333,
+      "full_module_success_rate": 0.3333333333333333,
+      "mean_prompt_tokens": 4802.666666666667,
+      "mean_completion_tokens": 1515.6666666666667,
+      "mean_total_tokens": 6318.333333333333,
+      "total_regressions": 0,
+      "total_syntax_failures": 5,
+      "total_rollbacks": 0
+    },
+    "SlidingWindow": {
+      "mean_pass_rate": 0.3333333333333333,
+      "full_module_success_rate": 0.3333333333333333,
+      "mean_prompt_tokens": 3578.6666666666665,
+      "mean_completion_tokens": 1496.3333333333333,
+      "mean_total_tokens": 5075.0,
+      "total_regressions": 0,
+      "total_syntax_failures": 5,
+      "total_rollbacks": 0
+    },
+    "Flat_Gate": {
+      "mean_pass_rate": 0.8333333333333334,
+      "full_module_success_rate": 0.3333333333333333,
+      "mean_prompt_tokens": 1182.3333333333333,
+      "mean_completion_tokens": 710.0,
+      "mean_total_tokens": 1892.3333333333333,
+      "total_regressions": 0,
+      "total_syntax_failures": 0,
+      "total_rollbacks": 0
+    },
+    "CMAC": {
+      "mean_pass_rate": 0.6666666666666666,
+      "full_module_success_rate": 0.3333333333333333,
+      "mean_prompt_tokens": 988.3333333333334,
+      "mean_completion_tokens": 307.3333333333333,
+      "mean_total_tokens": 1295.6666666666667,
+      "total_regressions": 0,
+      "total_syntax_failures": 0,
+      "total_rollbacks": 0
+    }
+  },
+  "runs": {
+    "Monolithic": [
+      {
+        "task": "task_queue",
+        "arch": "Monolithic",
+        "tests_passed": 0,
+        "tests_total": 4,
+        "pass_rate": 0.0,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 5661,
+        "completion_tokens": 1497,
+        "total_tokens": 7158,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0
+      },
+      {
+        "task": "interval_ops",
+        "arch": "Monolithic",
+        "tests_passed": 0,
+        "tests_total": 4,
+        "pass_rate": 0.0,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 8531,
+        "completion_tokens": 2750,
+        "total_tokens": 11281,
+        "regressions": 0,
+        "syntax_failures": 5,
+        "rollbacks": 0
+      },
+      {
+        "task": "stats_utils",
+        "arch": "Monolithic",
+        "tests_passed": 4,
+        "tests_total": 4,
+        "pass_rate": 1.0,
+        "full_module_pass": 1.0,
+        "prompt_tokens": 216,
+        "completion_tokens": 300,
+        "total_tokens": 516,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0
+      }
+    ],
+    "SlidingWindow": [
+      {
+        "task": "task_queue",
+        "arch": "SlidingWindow",
+        "tests_passed": 0,
+        "tests_total": 4,
+        "pass_rate": 0.0,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 4207,
+        "completion_tokens": 1439,
+        "total_tokens": 5646,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0
+      },
+      {
+        "task": "interval_ops",
+        "arch": "SlidingWindow",
+        "tests_passed": 0,
+        "tests_total": 4,
+        "pass_rate": 0.0,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 6313,
+        "completion_tokens": 2750,
+        "total_tokens": 9063,
+        "regressions": 0,
+        "syntax_failures": 5,
+        "rollbacks": 0
+      },
+      {
+        "task": "stats_utils",
+        "arch": "SlidingWindow",
+        "tests_passed": 4,
+        "tests_total": 4,
+        "pass_rate": 1.0,
+        "full_module_pass": 1.0,
+        "prompt_tokens": 216,
+        "completion_tokens": 300,
+        "total_tokens": 516,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0
+      }
+    ],
+    "Flat_Gate": [
+      {
+        "task": "task_queue",
+        "arch": "Flat_Gate",
+        "tests_passed": 3,
+        "tests_total": 4,
+        "pass_rate": 0.75,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 1237,
+        "completion_tokens": 481,
+        "total_tokens": 1718,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0
+      },
+      {
+        "task": "interval_ops",
+        "arch": "Flat_Gate",
+        "tests_passed": 3,
+        "tests_total": 4,
+        "pass_rate": 0.75,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 2101,
+        "completion_tokens": 1420,
+        "total_tokens": 3521,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0
+      },
+      {
+        "task": "stats_utils",
+        "arch": "Flat_Gate",
+        "tests_passed": 4,
+        "tests_total": 4,
+        "pass_rate": 1.0,
+        "full_module_pass": 1.0,
+        "prompt_tokens": 209,
+        "completion_tokens": 229,
+        "total_tokens": 438,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0
+      }
+    ],
+    "CMAC": [
+      {
+        "task": "task_queue",
+        "arch": "CMAC",
+        "tests_passed": 2,
+        "tests_total": 4,
+        "pass_rate": 0.5,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 808,
+        "completion_tokens": 246,
+        "total_tokens": 1054,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0
+      },
+      {
+        "task": "interval_ops",
+        "arch": "CMAC",
+        "tests_passed": 2,
+        "tests_total": 4,
+        "pass_rate": 0.5,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 1099,
+        "completion_tokens": 266,
+        "total_tokens": 1365,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0
+      },
+      {
+        "task": "stats_utils",
+        "arch": "CMAC",
+        "tests_passed": 4,
+        "tests_total": 4,
+        "pass_rate": 1.0,
+        "full_module_pass": 1.0,
+        "prompt_tokens": 1058,
+        "completion_tokens": 410,
+        "total_tokens": 1468,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0
+      }
+    ]
+  },
+  "runtime_seconds": 1354.64
+}

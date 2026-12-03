@@ -3,68 +3,69 @@
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Python](https://img.shields.io/badge/python-3.10%2B-green)
 
-This repository contains the prototype simulation and the comprehensive Springer Nature journal research paper for **"Collaborative Multi-Agent Canvas (CMAC): Hierarchical Reinforcement Learning for Long-Horizon Generative Workflows"**.
+This repository contains the reproducible PyTorch HRL benchmark, local LLM unit-tested Python synthesis evaluation, figure generation pipeline, and Springer Nature (*Autonomous Agents and Multi-Agent Systems*, JAAMAS) journal manuscript for **"Collaborative Multi-Agent Canvas (CMAC): Hierarchical Reinforcement Learning with Verified Rollback for Long-Horizon Generative Synthesis"**.
 
-## 📖 The Research Gap
-Current multimodal generative agents (like those observed in standard autoregressive LLMs) fail catastrophically during long-horizon generation because monolithic architectures suffer from context decay. CMAC solves this by implementing a hierarchical Reinforcement Learning (RL) approach on a shared memory canvas, bypassing the massive context-window bottlenecks.
+## Research Overview
+Monolithic generative pipelines retain expanding prompt histories, causing quadratic attention/KV overhead and positional attention decay ("Lost in the Middle"), while unguided flat multi-agent search risks destructive overwrites of completed work. CMAC addresses both by combining:
+- **Learned SMDP Director Policy ($\pi_d$):** A slot-equivariant pointer policy trained under Semi-Markov Decision Process (SMDP) discounting to route active sub-goals $g_i$ over dependency DAGs.
+- **Stateless Worker Policy ($\pi_w$):** Strictly on-policy PPO-Clip actors observing only the deterministically serialized Shared Canvas $\mathcal{M}(C_t)$ and active sub-goal $g_i$.
+- **Syntactic Verifier ($\mathcal{V}_{\mathrm{syn}}$) & Dual Cohesion Gate ($\Phi - \lambda\Psi$):** Checks schema/AST validity and penalizes structural or semantic regression above analytical threshold $\lambda^* = 1.875$, rolling back invalid or slipped transitions under an equal step budget.
 
-## 🏗️ System Architecture
-- **Director Agent:** Evaluates the overarching prompt and generates a multi-step semantic plan.
-- **Worker Agents:** Specialized, lightweight experts (e.g., Layout, Lighting, Render) that execute atomic updates on the Shared Canvas.
-- **RL Evaluator:** Analyzes the cohesion of the canvas after every update using Proximal Policy Optimization (PPO).
+## Summary of Results (from `src/results_all.json` & `src/results_llm.json`)
+- **20-Seed Held-Out Factorial ($K{=}6$, $60$ unseen DOM/AST DAGs/seed, $10\%$ shared slip):**
+  - **CMAC_Full (Ours):** `10.00 ± 0.00` cohesion (`100.0%` success), `315.3` tokens/episode (`80.0%` fewer tokens than `Monolithic+Gate`, `49.9%` fewer than `Flat+Gate`).
+  - **Monolithic+Gate / Flat+Gate:** Verification gating lifts scores from `4.18` / `4.19` (`0.0%–0.1%`) to `9.47 ± 1.13` (`88.2%`, `1,577.0` tokens) and `9.12 ± 1.03` (`80.0%`, `629.1` tokens).
+  - **Ablations:** `CMAC_DirectorOnly` (`4.17 ± 0.00`), `CMAC_VerifierOnly` (`4.17 ± 0.00`), `CMAC_PenaltyOnly` (`8.54 ± 2.59`, `75.0%`), proving both verification and dual regression penalties are required.
+- **Component Scaling ($K \in \{6, 12, 18\}$, 8 seeds):** Under `12` and `18` components, `Monolithic+Gate` (`3.18`, `3.07`) and `Flat+Gate` (`3.15`, `3.07`) collapse to `0.0%` success, whereas `CMAC_Full` sustains `9.99 ± 0.01` (`100.0%`) at $K{=}12$ and `9.15 ± 2.33` (`87.5%`) at $K{=}18$.
+- **Real Local LLM Synthesis (`llama3.2:3b`, 3 Python modules, 12 unit tests):** Stateless gated execution raises unit-test pass rates from `33.3%` (`Monolithic`, `6,318.3` tokens; `SlidingWindow`, `5,075.0` tokens) to `83.3%` (`Flat+Gate`, `1,892.3` tokens) and `66.7%` (`CMAC`, `1,295.7` tokens; `79.5%` token reduction vs. `Monolithic`, `0` syntax errors).
 
 ---
 
-## 🚀 How to Clone and Test Locally
+## How to Reproduce Locally
 
-Follow these steps to run the 10,000-epoch reinforcement learning simulation on your local machine and generate the performance graphs.
-
-### 1. Clone the Repository
+### 1. Clone and Install Dependencies
 ```bash
 git clone https://github.com/wasim-builds/CMAC-Project.git
 cd CMAC-Project
-```
-
-### 2. Set Up the Environment
-It is recommended to use a virtual environment to prevent dependency conflicts.
-```bash
 python3 -m venv env
 source env/bin/activate
-pip install matplotlib numpy
+pip install torch numpy scipy matplotlib
 ```
 
-### 3. Run the Simulation
-Run the core simulation script to observe the Director and Worker agents passing the canvas state.
+### 2. Run the 20-Seed HRL Factorial, Scaling, and Sensitivity Benchmarks
 ```bash
-cd src
-python3 simulation.py
+python3 src/simulation.py
 ```
-*Expected Output: The terminal will print the hierarchical routing process and report the final cohesion scores for each generative episode.*
+*Writes `src/results_all.json`, `src/results_variance.json`, and `src/training_logs.txt`.*
 
-### 4. Generate the Graphs
-To mathematically verify the convergence of the CMAC architecture versus a monolithic baseline, run the plotting script:
+### 3. Run the Local LLM Python Module Synthesis Benchmark (Requires Ollama + `llama3.2:3b`)
 ```bash
-python3 plot_results.py
+ollama pull llama3.2:3b
+python3 src/llm_eval.py
 ```
-*This will output high-resolution `convergence_graph.png` and `performance_comparison.png` files directly into the `paper/graphs/` directory.*
+*Writes `src/results_llm.json`.*
+
+### 4. Regenerate All Publication Figures (`Fig1`–`Fig7`)
+```bash
+python3 src/plot_results.py
+```
+*Writes vector EPS files `paper/Fig1.eps`–`paper/Fig7.eps` and 300-DPI PNG previews `paper/graphs/Fig1.png`–`paper/graphs/Fig7.png`.*
 
 ---
 
-## 📄 Research Paper
-The complete LaTeX source code is formatted to Springer Nature journal standards (`sn-jnl.cls`). It contains the mathematical proofs (SMDP monotonic improvement, convergence bounds, and sub-linear token complexity derivations) and ablation studies.
-
-You can find the source code in:
-```
-paper/main.tex
-```
-*(Note: To compile the paper into a PDF, we recommend uploading the `paper/` directory to Overleaf or using a local `pdflatex` distribution).*
+## Manuscript & Overleaf Submission Files
+- [paper/main.tex](paper/main.tex) — Full 18-page Springer Nature (`sn-jnl.cls`, `sn-mathphys-num`) JAAMAS manuscript.
+- [paper/information_sheet.tex](paper/information_sheet.tex) — Mandatory 2-page JAAMAS submission Information Sheet.
+- [CMAC_Overleaf_Springer.zip](CMAC_Overleaf_Springer.zip) — Ready-to-upload Overleaf archive (`New Project -> Upload Project`, Compiler: `pdfLaTeX`).
+- `paper/Fig1.eps`–`Fig7.eps` — Vector EPS figures formatted to JAAMAS artwork guidelines.
 
 ---
+
 **Authors:**
 - Koduru Hajarathaiah (School of Computer Science and Engineering, VIT-AP University)
 - Rolla Subrahmanyam (School of Computer Science and Engineering, VIT Chennai)
 - Mohammed Wasim Khan (School of Computer Science and Engineering, VIT-AP University)
 - Venkata Bhikshapathi Chenam* (School of Computer Science and Engineering, VIT-AP University)
 
-**Corresponding Author:** venkatab.chenam@vitap.ac.in  
-**Contact:** wasim.21mis7125@vitapstudent.ac.in  
+**Corresponding Author:** `venkatab.chenam@vitap.ac.in`  
+**Contact:** `wasim.21mis7125@vitapstudent.ac.in`

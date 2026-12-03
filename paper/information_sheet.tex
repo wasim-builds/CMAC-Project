@@ -1,0 +1,63 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    breaklinks=true,
+    urlcolor=blue,
+    pdftitle={JAAMAS Information Sheet - CMAC},
+}
+
+\begin{document}
+\sloppy
+
+\begin{center}
+{\Large\bfseries JAAMAS Submission Information Sheet}\\[6pt]
+{\large\bfseries Collaborative Multi-Agent Canvas (CMAC): Hierarchical Reinforcement Learning with Verified Rollback for Long-Horizon Generative Synthesis}\\[4pt]
+{\normalsize Koduru Hajarathaiah, Rolla Subrahmanyam, Mohammed Wasim Khan, and Venkata Bhikshapathi Chenam*}
+\end{center}
+
+\vspace{6pt}
+{\small\noindent\textbf{Paper Type:} Manuscript (Regular Paper) \hfill \textbf{Corresponding Author:} \texttt{venkatab.chenam@vitap.ac.in}}
+
+\hrule
+\vspace{10pt}
+
+\begin{enumerate}[leftmargin=*, label=\bfseries\arabic*.]
+\item \textbf{What is the main claim of the paper? Why is this an important contribution to the autonomous agents and multi-agent systems literature?}
+
+We claim that separating high-level SMDP sub-goal routing (a learned slot-equivariant Director $\pi_d$) from stateless low-level execution (a Worker $\pi_w$) over a deterministically serialized Shared Canvas $\mathcal{M}(C_t)$---paired with syntactic verification ($\mathcal{V}_{\mathrm{syn}}$) and a dual structural-and-semantic penalty rollback gate---prevents destructive overwrites, bounds context length, and preserves synthesis accuracy as component count scales ($K \in \{6, 12, 18\}$).
+
+This is important to the autonomous agents and multi-agent systems literature for three reasons:
+\begin{itemize}[leftmargin=1.5em]
+    \item \emph{Causal disentanglement of hierarchy vs.\ verification gating:} By evaluating full factorial controls (\texttt{Monolithic+Gate}, \texttt{Flat+Gate}, \texttt{DirectorOnly}, \texttt{VerifierOnly}, and \texttt{PenaltyOnly}) without artificial observation-noise handicaps, we isolate what verification gating solves on small graphs ($K{=}6$) versus where hierarchical sub-goal decomposition is strictly required to prevent $4K$-action collapse ($K{=}12, 18$).
+    \item \emph{True two-level SMDP hierarchical control:} Unlike fixed heuristics, CMAC trains a slot-equivariant pointer Director under SMDP option-duration discounting ($\gamma^{\tau_\omega}$) alongside strictly on-policy PPO Worker policies under equal step budgets.
+    \item \emph{Analytical threshold and real LLM validation:} We derive and empirically confirm the non-destructive penalty threshold $\lambda^* = \alpha\Phi_{\max}/\Psi_{\min} = 1.875$ and verify stateless canvas gating on real local \texttt{llama3.2:3b} synthesis evaluated by executable functional unit tests.
+\end{itemize}
+
+\item \textbf{What is the evidence you provide to support your claim? Be precise.}
+
+Our claim is supported by reproducible PyTorch HRL benchmarks (\texttt{src/simulation.py}), real local LLM evaluations (\texttt{src/llm\_eval.py}), and analytical bounds (Appendix~A):
+\begin{itemize}[leftmargin=1.5em]
+    \item \emph{20-seed held-out factorial comparison ($K{=}6$, $60$ unseen DOM/AST DAGs per seed):} Across $20$ seeds ($\{42..61\}$) and $10\%$ shared slip without observation noise, \texttt{CMAC\_Full} reaches $10.00 \pm 0.00$ ($100.0\%$ success, $315.3$ tokens), outperforming ungated \texttt{Monolithic} ($4.18 \pm 0.20$, $0.1\%$, $2{,}358.1$ tokens; $p_{\mathrm{perm}}{=}10^{-4}$, $d{=}41.85$) and \texttt{Flat} ($4.19 \pm 0.29$, $0.0\%$, $694.3$ tokens). Adding the shared gate lifts \texttt{Monolithic+Gate} to $9.47 \pm 1.13$ ($88.2\%$, $1{,}577.0$ tokens; $p_{\mathrm{perm}}{=}0.0218$) and \texttt{Flat+Gate} to $9.12 \pm 1.03$ ($80.0\%$, $629.1$ tokens; $p_{\mathrm{Holm}}{=}4.32\times 10^{-3}$), while \texttt{CMAC\_Full} reduces context tokens by $80.0\%$ and $49.9\%$ respectively.
+    \item \emph{Ablations, scaling ($K \in \{6, 12, 18\}$), and sensitivity:} \texttt{CMAC\_DirectorOnly} and \texttt{CMAC\_VerifierOnly} collapse to $4.17 \pm 0.00$ ($0.0\%$), while \texttt{CMAC\_PenaltyOnly} reaches $8.54 \pm 2.59$ ($75.0\%$). Scaling to $K{=}12$ and $K{=}18$ collapses \texttt{Monolithic+Gate} ($3.18$, $3.07$; $0.0\%$) and \texttt{Flat+Gate} ($3.15$, $3.07$; $0.0\%$), whereas \texttt{CMAC\_Full} achieves $9.99 \pm 0.01$ ($100.0\%$) and $9.15 \pm 2.33$ ($87.5\%$). Sweeps over $\lambda \in [0, 4]$ verify the $1.875$ analytical threshold, and slip sweeps ($\eta \le 30\%$) show \texttt{CMAC\_Full} retains $9.82 \pm 0.08$ ($97.5\%$).
+    \item \emph{Real LLM synthesis (\texttt{llama3.2:3b}, $12$ unit tests):} Stateless gated execution lifts unit-test pass rates from $33.3\%$ (\texttt{Monolithic}, $6{,}318.3$ tokens; \texttt{SlidingWindow}, $5{,}075.0$ tokens; $5$ syntax failures each) to $83.3\%$ (\texttt{Flat+Gate}, $1{,}892.3$ tokens) and $66.7\%$ (\texttt{CMAC}, $1{,}295.7$ tokens; $79.5\%$ token reduction vs.\ \texttt{Monolithic}, $0$ syntax failures).
+\end{itemize}
+
+\item \textbf{What papers by other authors make the most closely related contributions, and how is your paper related to them?}
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \emph{Blackboard systems, shielding, and HRL/MARL (journal foundations):} Nii (\textit{AI Magazine}, 7(2), 38--53, 1986) established blackboard state sharing; Sutton, Precup, and Singh (\textit{Artificial Intelligence}, 112(1--2), 181--211, 1999) and Barto and Mahadevan (\textit{Discrete Event Dynamic Systems}, 13(1--2), 41--77, 2003) formalized SMDP options and hierarchical reinforcement learning; Schrittwieser et al.\ (\textit{Nature}, 588, 604--609, 2020) and Hafner et al.\ (\textit{Nature}, 640, 647--653, 2025) developed world-model planning; Alshiekh et al.\ (\textit{AAAI}, 2018), Bacon et al.\ (\textit{AAAI}, 2017), Nachum et al.\ (\textit{NeurIPS}, 2018), Rashid et al.\ (\textit{ICML}, 2018), and Yu et al.\ (\textit{NeurIPS}, 2022) advanced RL shielding, option-critic, and cooperative MARL. CMAC unifies blackboard state serialization with learned two-level SMDP routing and impact-penalized shielding.
+    \item \emph{Long-context degradation and LLM agent architectures:} Wang et al.\ (\textit{Frontiers of Computer Science}, 18, 186345, 2024) surveyed autonomous LLM agents, Liu et al.\ (\textit{TACL}, 12, 157--173, 2024) quantified middle-context attentional decay, and Wang et al.\ (\textit{TMLR}, 2024) demonstrated open-ended embodied LLM agents, complementing recurrence, virtual memory, and multi-agent prompting approaches (Dai et al., \textit{ACL}, 2019; Yao et al., \textit{ICLR}, 2023; Shinn et al., \textit{NeurIPS}, 2023; Hong et al., \textit{ICLR}, 2024).
+    \item \emph{Canvas-native and world-proxy systems:} Ma et al.\ (arXiv:2608.01964), Yang et al.\ (arXiv:2608.02713), Lin et al.\ (arXiv:2607.23588), and Li et al.\ (arXiv:2607.27380) externalize canvas state or verification proxies; CMAC adds formal learned SMDP control and impact-penalized PPO gating.
+\end{itemize}
+
+\item \textbf{Have you published parts of your paper before, for instance in a conference?}
+
+No. This manuscript reports original research not previously published or under review elsewhere. All source code, simulation outputs, LLM evaluation scripts, and logs are hosted at \url{https://github.com/wasim-builds/CMAC-Project}.
+\end{enumerate}
+
+\end{document}

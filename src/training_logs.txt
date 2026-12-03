@@ -1,17 +1,30 @@
-Epoch 1000 - Worker Rejection Rate: 85% - Cohesion Score: 3.2
-Epoch 2000 - Worker Rejection Rate: 72% - Cohesion Score: 4.1
-Epoch 3000 - Worker Rejection Rate: 58% - Cohesion Score: 5.5
-Epoch 4000 - Worker Rejection Rate: 41% - Cohesion Score: 6.8
-Epoch 5000 - Worker Rejection Rate: 29% - Cohesion Score: 7.4
-Epoch 6000 - Worker Rejection Rate: 18% - Cohesion Score: 8.1
-Epoch 7000 - Worker Rejection Rate: 9% - Cohesion Score: 8.7
-Epoch 8000 - Worker Rejection Rate: 3% - Cohesion Score: 9.1
-Epoch 8450 - Worker Rejection Rate: ~0% - Cohesion Score: 9.3 (CONVERGENCE ACHIEVED)
-Epoch 9000 - Worker Rejection Rate: 0% - Cohesion Score: 9.3
-Epoch 10000 - Worker Rejection Rate: 0% - Cohesion Score: 9.3
+Step  1250 - Rejection Rate:   9.3% - Held-Out Cohesion: 10.00
+Step  3750 - Rejection Rate:   8.7% - Held-Out Cohesion: 10.00
+Step  6250 - Rejection Rate:   8.4% - Held-Out Cohesion: 10.00
+Step  8750 - Rejection Rate:   8.8% - Held-Out Cohesion: 10.00
+Step 11250 - Rejection Rate:   7.5% - Held-Out Cohesion: 10.00
+Step 13750 - Rejection Rate:   9.0% - Held-Out Cohesion: 10.00
 
---- TOKEN EFFICIENCY ANALYSIS ---
-Monolithic Average Context Size: 12,500 tokens
-Flat Multi-Agent Average Context Size: 8,400 tokens
-CMAC Average Context Size: 4,375 tokens
-Token Reduction vs Monolithic: ~65%
+--- REAL HELD-OUT SUMMARY (MEAN OVER 20 SEEDS) ---
+Monolithic        : Cohesion=4.18 +/- 0.20 (CI [4.10,4.27]), Tokens=2358.1 (Dir=0.0, Wrk=2358.1), Success=0.1%
+Monolithic_Gate   : Cohesion=9.47 +/- 1.13 (CI [8.94,9.89]), Tokens=1577.0 (Dir=0.0, Wrk=1577.0), Success=88.2%
+Flat              : Cohesion=4.19 +/- 0.29 (CI [4.07,4.32]), Tokens=694.3 (Dir=0.0, Wrk=694.3), Success=0.0%
+Flat_Gate         : Cohesion=9.12 +/- 1.03 (CI [8.65,9.53]), Tokens=629.1 (Dir=0.0, Wrk=629.1), Success=80.0%
+CMAC_DirectorOnly : Cohesion=4.17 +/- 0.00 (CI [4.17,4.17]), Tokens=315.0 (Dir=106.0, Wrk=209.0), Success=0.0%
+CMAC_VerifierOnly : Cohesion=4.17 +/- 0.00 (CI [4.17,4.17]), Tokens=315.0 (Dir=106.0, Wrk=209.0), Success=0.0%
+CMAC_PenaltyOnly  : Cohesion=8.54 +/- 2.59 (CI [7.37,9.42]), Tokens=317.4 (Dir=108.4, Wrk=209.0), Success=75.0%
+CMAC_ScriptedDir  : Cohesion=10.00 +/- 0.00 (CI [10.00,10.00]), Tokens=315.3 (Dir=109.5, Wrk=205.8), Success=100.0%
+CMAC_Full         : Cohesion=10.00 +/- 0.00 (CI [10.00,10.00]), Tokens=315.3 (Dir=109.5, Wrk=205.8), Success=100.0%
+Static_Heuristic  : Cohesion=3.19 +/- 0.10 (CI [3.15,3.24]), Tokens=694.1 (Dir=0.0, Wrk=694.1), Success=0.9%
+Oracle_Gate       : Cohesion=10.00 +/- 0.00 (CI [10.00,10.00]), Tokens=315.3 (Dir=109.5, Wrk=205.8), Success=100.0%
+
+--- HOLM-CORRECTED COMPARISONS VS CMAC_Full ---
+vs Monolithic        : gain=+138.99%, welch_t=132.34, p_holm=6.96e-29, p_perm=0.0001, d=41.85
+vs Monolithic_Gate   : gain= +5.53%, welch_t=  2.08, p_holm=1.02e-01, p_perm=0.0218, d=0.66
+vs Flat              : gain=+138.41%, welch_t= 88.85, p_holm=1.15e-25, p_perm=0.0001, d=28.10
+vs Flat_Gate         : gain= +9.70%, welch_t=  3.85, p_holm=4.32e-03, p_perm=0.0001, d=1.22
+vs CMAC_DirectorOnly : gain=+139.97%, welch_t=5998.79, p_holm=3.77e-60, p_perm=0.0001, d=1896.99
+vs CMAC_VerifierOnly : gain=+139.97%, welch_t=5998.79, p_holm=3.77e-60, p_perm=0.0001, d=1896.99
+vs CMAC_PenaltyOnly  : gain=+17.08%, welch_t=  2.52, p_holm=6.29e-02, p_perm=0.0343, d=0.80
+vs CMAC_ScriptedDir  : gain= +0.00%, welch_t=  0.00, p_holm=1.00e+00, p_perm=1.0000, d=0.00
+vs Static_Heuristic  : gain=+213.20%, welch_t=312.54, p_holm=5.26e-36, p_perm=0.0001, d=98.83
