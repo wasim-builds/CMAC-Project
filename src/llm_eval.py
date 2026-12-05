@@ -1,13 +1,15 @@
 """
 Real LLM-in-the-loop multi-step Python module synthesis benchmark for CMAC.
 
-Evaluates 4 prompt/context architectures using local Ollama (llama3.2:3b)
-on 6 multi-function Python modules (24 functions, 48 real functional unit tests),
+Evaluates 5 prompt/context architectures using local Ollama (llama3.2:3b)
+on 8 multi-function Python modules (6 x K=4, 2 x K=8; 40 real functional unit tests),
 measuring real API token counts, unit-test pass rates, full-module success,
 and regression overwrites of previously passing functions.
 """
 
 import ast
+import contextlib
+import io
 import json
 import os
 import re
@@ -28,18 +30,25 @@ def call_ollama(messages: List[dict], seed: int = 42) -> Tuple[str, int, int]:
         "stream": False,
         "options": {"temperature": 0.1, "seed": seed, "num_predict": 550},
     }
-    req = urllib.request.Request(
-        OLLAMA_URL,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    text = data.get("message", {}).get("content", "")
-    p_tok = int(data.get("prompt_eval_count", 0))
-    c_tok = int(data.get("eval_count", 0))
-    return text, p_tok, c_tok
+    last_err = None
+    for attempt in range(2):
+        try:
+            req = urllib.request.Request(
+                OLLAMA_URL,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=300) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            text = data.get("message", {}).get("content", "")
+            p_tok = int(data.get("prompt_eval_count", 0))
+            c_tok = int(data.get("eval_count", 0))
+            return text, p_tok, c_tok
+        except Exception as exc:
+            last_err = exc
+            time.sleep(2)
+    raise last_err
 
 
 def extract_python_code(raw: str) -> str:
@@ -99,8 +108,25 @@ def merge_module_code(current_src: str, candidate_src: str, target_fn: str) -> s
     return "\n\n".join(kept_blocks)
 
 
+def extract_interface_signatures(src: str) -> str:
+    """Extract compact `def fn(args) -> ret` signature headers via AST (no bodies)."""
+    if not src.strip():
+        return "# (no verified functions yet)"
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return "# (syntax invalid)"
+    sigs = []
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef):
+            args = [a.arg for a in node.args.args]
+            ret = f" -> {ast.unparse(node.returns)}" if node.returns is not None else ""
+            sigs.append(f"def {node.name}({', '.join(args)}){ret}: ...")
+    return "\n".join(sigs) if sigs else "# (no verified functions yet)"
+
+
 def build_tasks() -> List[dict]:
-    """Six multi-function Python module synthesis tasks with real unit-test suites."""
+    """Eight multi-function Python module synthesis tasks (6 x K=4 and 2 x K=8)."""
     def t_queue_tests() -> List[Tuple[str, Callable[[dict], bool]]]:
         return [
             ("create_queue", lambda ns: isinstance(ns["create_queue"](), list) and len(ns["create_queue"]()) == 0),
@@ -147,6 +173,30 @@ def build_tasks() -> List[dict]:
             ("build_index", lambda ns: "cat" in ns["build_index"]({1: "Cat sat", 2: "Dog ran"}) and 1 in ns["build_index"]({1: "Cat sat", 2: "Dog ran"})["cat"]),
             ("query_and", lambda ns: (idx := ns["build_index"]({1: "red car", 2: "red bike", 3: "blue car"}), sorted(ns["query_and"](idx, ["red", "car"])) == [1])[-1]),
             ("top_k_docs", lambda ns: (idx := ns["build_index"]({1: "a b", 2: "a b c", 3: "c"}), ns["top_k_docs"](idx, ["a", "b"], 1) == [1] or len(ns["top_k_docs"](idx, ["a", "b"], 1)) == 1)[-1]),
+        ]
+
+    def t_ledger_tests() -> List[Tuple[str, Callable[[dict], bool]]]:
+        return [
+            ("create_ledger", lambda ns: isinstance(ns["create_ledger"](), dict) and "items" in ns["create_ledger"]() and "orders" in ns["create_ledger"]()),
+            ("add_sku", lambda ns: (l := ns["create_ledger"](), ns["add_sku"](l, "pen", 10, 2.5), ns["get_stock"](l, "pen") == 10)[-1]),
+            ("get_stock", lambda ns: (l := ns["create_ledger"](), ns["add_sku"](l, "cup", 3, 5.0), ns["get_stock"](l, "cup") == 3 and ns["get_stock"](l, "none") == 0)[-1]),
+            ("restock", lambda ns: (l := ns["create_ledger"](), ns["add_sku"](l, "pen", 4, 2.0), ns["restock"](l, "pen", 6) == 10 and ns["get_stock"](l, "pen") == 10)[-1]),
+            ("apply_discount", lambda ns: abs(ns["apply_discount"](100.0, 15.0) - 85.0) < 1e-6),
+            ("create_order", lambda ns: (l := ns["create_ledger"](), ns["add_sku"](l, "pen", 5, 4.0), abs(ns["create_order"](l, "pen", 2, 10.0) - 7.2) < 1e-6 and ns["get_stock"](l, "pen") == 3)[-1]),
+            ("total_revenue", lambda ns: (l := ns["create_ledger"](), ns["add_sku"](l, "pen", 5, 4.0), ns["create_order"](l, "pen", 2, 0.0), abs(ns["total_revenue"](l) - 8.0) < 1e-6)[-1]),
+            ("low_stock_skus", lambda ns: (l := ns["create_ledger"](), ns["add_sku"](l, "a", 2, 1.0), ns["add_sku"](l, "b", 8, 1.0), ns["low_stock_skus"](l, 3) == ["a"])[-1]),
+        ]
+
+    def t_workflow_tests() -> List[Tuple[str, Callable[[dict], bool]]]:
+        return [
+            ("new_dag", lambda ns: isinstance(ns["new_dag"](), dict)),
+            ("add_node", lambda ns: (d := ns["new_dag"](), ns["add_node"](d, "A"), "A" in d)[-1]),
+            ("add_dep", lambda ns: (d := ns["new_dag"](), ns["add_dep"](d, "A", "B"), "A" in d and "B" in d and "B" in d["A"])[-1]),
+            ("indegrees", lambda ns: (d := ns["new_dag"](), ns["add_dep"](d, "A", "B"), ns["indegrees"](d)["A"] == 0 and ns["indegrees"](d)["B"] == 1)[-1]),
+            ("roots", lambda ns: (d := ns["new_dag"](), ns["add_dep"](d, "A", "B"), ns["roots"](d) == ["A"])[-1]),
+            ("can_run", lambda ns: (d := ns["new_dag"](), ns["add_dep"](d, "A", "B"), ns["can_run"](d, "B", set()) is False and ns["can_run"](d, "B", {"A"}) is True)[-1]),
+            ("topo_order", lambda ns: (d := ns["new_dag"](), ns["add_dep"](d, "A", "B"), ns["add_dep"](d, "B", "C"), ns["topo_order"](d) == ["A", "B", "C"])[-1]),
+            ("critical_depth", lambda ns: (d := ns["new_dag"](), ns["add_dep"](d, "A", "B"), ns["add_dep"](d, "B", "C"), ns["critical_depth"](d) == 3)[-1]),
         ]
 
     return [
@@ -202,6 +252,7 @@ def build_tasks() -> List[dict]:
         },
         {
             "name": "text_index",
+            "k": 4,
             "subgoals": [
                 ("tokenize_words", "def tokenize_words(text: str) -> list: lowercase alphanumeric tokens using re.findall(r'[a-z0-9]+', text.lower())."),
                 ("build_index", "def build_index(docs: dict) -> dict: map each word to sorted list of doc_ids containing it (uses tokenize_words)."),
@@ -209,6 +260,36 @@ def build_tasks() -> List[dict]:
                 ("top_k_docs", "def top_k_docs(index: dict, terms: list, k: int) -> list: return up to k doc_ids ranked by matching term count descending."),
             ],
             "tests": t_index_tests(),
+        },
+        {
+            "name": "order_ledger",
+            "k": 8,
+            "subgoals": [
+                ("create_ledger", "def create_ledger() -> dict: return {'items': {}, 'orders': []}."),
+                ("add_sku", "def add_sku(ledger: dict, sku: str, qty: int, price: float) -> None: set ledger['items'][sku] = {'qty': qty, 'price': float(price)}."),
+                ("get_stock", "def get_stock(ledger: dict, sku: str) -> int: return current qty of sku in ledger['items'] or 0 if missing."),
+                ("restock", "def restock(ledger: dict, sku: str, delta: int) -> int: increment sku qty by delta and return new qty."),
+                ("apply_discount", "def apply_discount(amount: float, pct: float) -> float: return amount * (1.0 - pct / 100.0)."),
+                ("create_order", "def create_order(ledger: dict, sku: str, qty: int, discount_pct: float) -> float: deduct qty via stock check, compute cost via apply_discount(qty*price, discount_pct), append cost to ledger['orders'], return cost (or 0.0 if insufficient)."),
+                ("total_revenue", "def total_revenue(ledger: dict) -> float: return sum of ledger['orders']."),
+                ("low_stock_skus", "def low_stock_skus(ledger: dict, threshold: int) -> list: return sorted list of skus with get_stock(ledger, sku) <= threshold."),
+            ],
+            "tests": t_ledger_tests(),
+        },
+        {
+            "name": "workflow_dag",
+            "k": 8,
+            "subgoals": [
+                ("new_dag", "def new_dag() -> dict: return an empty adjacency dict mapping node -> sorted list of child nodes."),
+                ("add_node", "def add_node(dag: dict, node: str) -> None: ensure node exists as key in dag with [] if absent."),
+                ("add_dep", "def add_dep(dag: dict, parent: str, child: str) -> None: add nodes parent & child via add_node and append child to dag[parent] if not present."),
+                ("indegrees", "def indegrees(dag: dict) -> dict: return {node: indegree} for every node in dag."),
+                ("roots", "def roots(dag: dict) -> list: return sorted list of nodes with indegree 0 using indegrees(dag)."),
+                ("can_run", "def can_run(dag: dict, node: str, completed: set) -> bool: return True iff all parents of node in dag are in completed."),
+                ("topo_order", "def topo_order(dag: dict) -> list: return topological list of all nodes (Kahn's algorithm using indegrees)."),
+                ("critical_depth", "def critical_depth(dag: dict) -> int: return length (number of nodes) of longest directed path in dag (0 if empty)."),
+            ],
+            "tests": t_workflow_tests(),
         },
     ]
 
@@ -222,14 +303,16 @@ def evaluate_module(src: str, tests: List[Tuple[str, Callable[[dict], bool]]]) -
 
     ns: dict = {"re": re}
     try:
-        exec(compile(src, "<canvas>", "exec"), ns)
+        with contextlib.redirect_stdout(io.StringIO()):
+            exec(compile(src, "<canvas>", "exec"), ns)
     except Exception:
         return True, {name: False for name, _ in tests}
 
     results = {}
     for name, fn in tests:
         try:
-            results[name] = bool(fn(ns))
+            with contextlib.redirect_stdout(io.StringIO()):
+                results[name] = bool(fn(ns))
         except Exception:
             results[name] = False
     return True, results
@@ -285,6 +368,16 @@ def run_llm_architecture(arch: str, task: dict, max_steps: int = 6) -> dict:
                 f"Output the complete updated Python module."
             )
             msgs = [sys_msg, {"role": "user", "content": user_prompt}]
+        elif arch == "CMAC_Sig":
+            # CMAC+Sig: Director routes active sub-goal g_i + compact AST interface summary + local verified fn (if any)
+            fn_name, fn_desc = incomplete[0]
+            iface = extract_interface_signatures(canvas_src)
+            user_prompt = (
+                f"Module interface signatures (read-only contract):\n```python\n{iface}\n```\n"
+                f"Active sub-goal: implement ONLY `{fn_desc}`.\n"
+                f"Reuse helper signatures above where applicable. Output ONLY `def {fn_name}(...): ...`."
+            )
+            msgs = [sys_msg, {"role": "user", "content": user_prompt}]
         else:
             # CMAC: Director routes ONLY next incomplete sub-goal g_i; stateless Worker sees current canvas + g_i
             fn_name, fn_desc = incomplete[0]
@@ -310,7 +403,7 @@ def run_llm_architecture(arch: str, task: dict, max_steps: int = 6) -> dict:
         if regressed:
             regressions += len(regressed)
 
-        use_gate = arch in ("Flat_Gate", "CMAC")
+        use_gate = arch in ("Flat_Gate", "CMAC", "CMAC_Sig")
         if use_gate and (not syn_ok or regressed):
             rollbacks += 1
             # Keep canvas_src unchanged (rollback)
@@ -345,25 +438,45 @@ def run_llm_architecture(arch: str, task: dict, max_steps: int = 6) -> dict:
 
 def main() -> None:
     t0 = time.time()
-    tasks = build_tasks()[:3]
-    archs = ["Monolithic", "SlidingWindow", "Flat_Gate", "CMAC"]
-    results = {a: [] for a in archs}
+    here = os.path.dirname(os.path.abspath(__file__))
+    ckpt_path = os.path.join(here, "results_llm_ckpt.json")
+    tasks = build_tasks()
+    archs = ["Monolithic", "SlidingWindow", "Flat_Gate", "CMAC", "CMAC_Sig"]
 
-    print(f"Running real Ollama ({MODEL_NAME}) synthesis benchmark across {len(tasks)} modules...", flush=True)
+    results = {a: [] for a in archs}
+    done_keys = set()
+    if os.path.exists(ckpt_path):
+        try:
+            with open(ckpt_path, "r") as f:
+                saved = json.load(f)
+            for a in archs:
+                for r in saved.get(a, []):
+                    results[a].append(r)
+                    done_keys.add((a, r["task"]))
+            print(f"Resumed {len(done_keys)} completed runs from {ckpt_path}.", flush=True)
+        except Exception:
+            results = {a: [] for a in archs}
+            done_keys = set()
+
+    print(f"Running real Ollama ({MODEL_NAME}) synthesis benchmark across {len(tasks)} modules (40 unit tests)...", flush=True)
     for a in archs:
         for task in tasks:
-            res = run_llm_architecture(a, task, max_steps=5)
+            if (a, task["name"]) in done_keys:
+                continue
+            steps = 9 if len(task["subgoals"]) >= 8 else 5
+            res = run_llm_architecture(a, task, max_steps=steps)
+            res["k"] = len(task["subgoals"])
             results[a].append(res)
+            with open(ckpt_path, "w") as f:
+                json.dump(results, f, indent=2)
             print(
-                f"[{a:14s}] {task['name']:13s} | pass={res['tests_passed']}/{res['tests_total']} "
-                f"| tok={res['total_tokens']:4d} | reg={res['regressions']} | rb={res['rollbacks']}",
+                f"[{a:14s}] {task['name']:13s} (K={res['k']}) | pass={res['tests_passed']}/{res['tests_total']} "
+                f"| tok={res['total_tokens']:5d} | reg={res['regressions']} | rb={res['rollbacks']}",
                 flush=True,
             )
 
-    summary = {}
-    for a in archs:
-        rows = results[a]
-        summary[a] = {
+    def agg(rows: List[dict]) -> dict:
+        return {
             "mean_pass_rate": sum(r["pass_rate"] for r in rows) / len(rows),
             "full_module_success_rate": sum(r["full_module_pass"] for r in rows) / len(rows),
             "mean_prompt_tokens": sum(r["prompt_tokens"] for r in rows) / len(rows),
@@ -372,9 +485,17 @@ def main() -> None:
             "total_regressions": sum(r["regressions"] for r in rows),
             "total_syntax_failures": sum(r["syntax_failures"] for r in rows),
             "total_rollbacks": sum(r["rollbacks"] for r in rows),
+            "total_tests_passed": sum(r["tests_passed"] for r in rows),
+            "total_tests_count": sum(r["tests_total"] for r in rows),
         }
 
-    out = {"model": MODEL_NAME, "summary": summary, "runs": results, "runtime_seconds": round(time.time() - t0, 2)}
+    summary = {a: agg(results[a]) for a in archs}
+    summary_by_k = {
+        "k4": {a: agg([r for r in results[a] if r["k"] == 4]) for a in archs},
+        "k8": {a: agg([r for r in results[a] if r["k"] == 8]) for a in archs},
+    }
+
+    out = {"model": MODEL_NAME, "summary": summary, "summary_by_k": summary_by_k, "runs": results, "runtime_seconds": round(time.time() - t0, 2)}
     here = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(here, "results_llm.json"), "w") as f:
         json.dump(out, f, indent=2)

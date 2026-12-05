@@ -2,44 +2,190 @@
   "model": "llama3.2:3b",
   "summary": {
     "Monolithic": {
-      "mean_pass_rate": 0.3333333333333333,
-      "full_module_success_rate": 0.3333333333333333,
-      "mean_prompt_tokens": 4802.666666666667,
-      "mean_completion_tokens": 1515.6666666666667,
-      "mean_total_tokens": 6318.333333333333,
+      "mean_pass_rate": 0.1875,
+      "full_module_success_rate": 0.125,
+      "mean_prompt_tokens": 10979.875,
+      "mean_completion_tokens": 2544.75,
+      "mean_total_tokens": 13524.625,
       "total_regressions": 0,
-      "total_syntax_failures": 5,
-      "total_rollbacks": 0
+      "total_syntax_failures": 14,
+      "total_rollbacks": 0,
+      "total_tests_passed": 6,
+      "total_tests_count": 40
     },
     "SlidingWindow": {
-      "mean_pass_rate": 0.3333333333333333,
-      "full_module_success_rate": 0.3333333333333333,
-      "mean_prompt_tokens": 3578.6666666666665,
-      "mean_completion_tokens": 1496.3333333333333,
-      "mean_total_tokens": 5075.0,
+      "mean_pass_rate": 0.1875,
+      "full_module_success_rate": 0.125,
+      "mean_prompt_tokens": 7416.625,
+      "mean_completion_tokens": 2480.75,
+      "mean_total_tokens": 9897.375,
       "total_regressions": 0,
-      "total_syntax_failures": 5,
-      "total_rollbacks": 0
+      "total_syntax_failures": 14,
+      "total_rollbacks": 0,
+      "total_tests_passed": 6,
+      "total_tests_count": 40
     },
     "Flat_Gate": {
-      "mean_pass_rate": 0.8333333333333334,
-      "full_module_success_rate": 0.3333333333333333,
-      "mean_prompt_tokens": 1182.3333333333333,
-      "mean_completion_tokens": 710.0,
-      "mean_total_tokens": 1892.3333333333333,
+      "mean_pass_rate": 0.65625,
+      "full_module_success_rate": 0.25,
+      "mean_prompt_tokens": 2639.5,
+      "mean_completion_tokens": 1535.0,
+      "mean_total_tokens": 4174.5,
       "total_regressions": 0,
       "total_syntax_failures": 0,
-      "total_rollbacks": 0
+      "total_rollbacks": 0,
+      "total_tests_passed": 24,
+      "total_tests_count": 40
     },
     "CMAC": {
-      "mean_pass_rate": 0.6666666666666666,
-      "full_module_success_rate": 0.3333333333333333,
-      "mean_prompt_tokens": 988.3333333333334,
-      "mean_completion_tokens": 307.3333333333333,
-      "mean_total_tokens": 1295.6666666666667,
+      "mean_pass_rate": 0.625,
+      "full_module_success_rate": 0.375,
+      "mean_prompt_tokens": 1130.75,
+      "mean_completion_tokens": 323.375,
+      "mean_total_tokens": 1454.125,
       "total_regressions": 0,
       "total_syntax_failures": 0,
-      "total_rollbacks": 0
+      "total_rollbacks": 0,
+      "total_tests_passed": 22,
+      "total_tests_count": 40
+    },
+    "CMAC_Sig": {
+      "mean_pass_rate": 0.375,
+      "full_module_success_rate": 0.0,
+      "mean_prompt_tokens": 818.75,
+      "mean_completion_tokens": 596.25,
+      "mean_total_tokens": 1415.0,
+      "total_regressions": 36,
+      "total_syntax_failures": 0,
+      "total_rollbacks": 23,
+      "total_tests_passed": 14,
+      "total_tests_count": 40
+    }
+  },
+  "summary_by_k": {
+    "k4": {
+      "Monolithic": {
+        "mean_pass_rate": 0.25,
+        "full_module_success_rate": 0.16666666666666666,
+        "mean_prompt_tokens": 5981.5,
+        "mean_completion_tokens": 1775.1666666666667,
+        "mean_total_tokens": 7756.666666666667,
+        "total_regressions": 0,
+        "total_syntax_failures": 5,
+        "total_rollbacks": 0,
+        "total_tests_passed": 6,
+        "total_tests_count": 24
+      },
+      "SlidingWindow": {
+        "mean_pass_rate": 0.25,
+        "full_module_success_rate": 0.16666666666666666,
+        "mean_prompt_tokens": 4467.833333333333,
+        "mean_completion_tokens": 1761.5,
+        "mean_total_tokens": 6229.333333333333,
+        "total_regressions": 0,
+        "total_syntax_failures": 5,
+        "total_rollbacks": 0,
+        "total_tests_passed": 6,
+        "total_tests_count": 24
+      },
+      "Flat_Gate": {
+        "mean_pass_rate": 0.75,
+        "full_module_success_rate": 0.3333333333333333,
+        "mean_prompt_tokens": 1512.8333333333333,
+        "mean_completion_tokens": 1000.0,
+        "mean_total_tokens": 2512.8333333333335,
+        "total_regressions": 0,
+        "total_syntax_failures": 0,
+        "total_rollbacks": 0,
+        "total_tests_passed": 18,
+        "total_tests_count": 24
+      },
+      "CMAC": {
+        "mean_pass_rate": 0.75,
+        "full_module_success_rate": 0.5,
+        "mean_prompt_tokens": 890.5,
+        "mean_completion_tokens": 268.8333333333333,
+        "mean_total_tokens": 1159.3333333333333,
+        "total_regressions": 0,
+        "total_syntax_failures": 0,
+        "total_rollbacks": 0,
+        "total_tests_passed": 18,
+        "total_tests_count": 24
+      },
+      "CMAC_Sig": {
+        "mean_pass_rate": 0.4166666666666667,
+        "full_module_success_rate": 0.0,
+        "mean_prompt_tokens": 663.8333333333334,
+        "mean_completion_tokens": 487.5,
+        "mean_total_tokens": 1151.3333333333333,
+        "total_regressions": 16,
+        "total_syntax_failures": 0,
+        "total_rollbacks": 10,
+        "total_tests_passed": 10,
+        "total_tests_count": 24
+      }
+    },
+    "k8": {
+      "Monolithic": {
+        "mean_pass_rate": 0.0,
+        "full_module_success_rate": 0.0,
+        "mean_prompt_tokens": 25975.0,
+        "mean_completion_tokens": 4853.5,
+        "mean_total_tokens": 30828.5,
+        "total_regressions": 0,
+        "total_syntax_failures": 9,
+        "total_rollbacks": 0,
+        "total_tests_passed": 0,
+        "total_tests_count": 16
+      },
+      "SlidingWindow": {
+        "mean_pass_rate": 0.0,
+        "full_module_success_rate": 0.0,
+        "mean_prompt_tokens": 16263.0,
+        "mean_completion_tokens": 4638.5,
+        "mean_total_tokens": 20901.5,
+        "total_regressions": 0,
+        "total_syntax_failures": 9,
+        "total_rollbacks": 0,
+        "total_tests_passed": 0,
+        "total_tests_count": 16
+      },
+      "Flat_Gate": {
+        "mean_pass_rate": 0.375,
+        "full_module_success_rate": 0.0,
+        "mean_prompt_tokens": 6019.5,
+        "mean_completion_tokens": 3140.0,
+        "mean_total_tokens": 9159.5,
+        "total_regressions": 0,
+        "total_syntax_failures": 0,
+        "total_rollbacks": 0,
+        "total_tests_passed": 6,
+        "total_tests_count": 16
+      },
+      "CMAC": {
+        "mean_pass_rate": 0.25,
+        "full_module_success_rate": 0.0,
+        "mean_prompt_tokens": 1851.5,
+        "mean_completion_tokens": 487.0,
+        "mean_total_tokens": 2338.5,
+        "total_regressions": 0,
+        "total_syntax_failures": 0,
+        "total_rollbacks": 0,
+        "total_tests_passed": 4,
+        "total_tests_count": 16
+      },
+      "CMAC_Sig": {
+        "mean_pass_rate": 0.25,
+        "full_module_success_rate": 0.0,
+        "mean_prompt_tokens": 1283.5,
+        "mean_completion_tokens": 922.5,
+        "mean_total_tokens": 2206.0,
+        "total_regressions": 20,
+        "total_syntax_failures": 0,
+        "total_rollbacks": 13,
+        "total_tests_passed": 4,
+        "total_tests_count": 16
+      }
     }
   },
   "runs": {
@@ -56,7 +202,8 @@
         "total_tokens": 7158,
         "regressions": 0,
         "syntax_failures": 0,
-        "rollbacks": 0
+        "rollbacks": 0,
+        "k": 4
       },
       {
         "task": "interval_ops",
@@ -70,7 +217,8 @@
         "total_tokens": 11281,
         "regressions": 0,
         "syntax_failures": 5,
-        "rollbacks": 0
+        "rollbacks": 0,
+        "k": 4
       },
       {
         "task": "stats_utils",
@@ -84,7 +232,83 @@
         "total_tokens": 516,
         "regressions": 0,
         "syntax_failures": 0,
-        "rollbacks": 0
+        "rollbacks": 0,
+        "k": 4
+      },
+      {
+        "task": "kv_store",
+        "arch": "Monolithic",
+        "tests_passed": 0,
+        "tests_total": 4,
+        "pass_rate": 0.0,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 6523,
+        "completion_tokens": 1809,
+        "total_tokens": 8332,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0,
+        "k": 4
+      },
+      {
+        "task": "graph_ops",
+        "arch": "Monolithic",
+        "tests_passed": 0,
+        "tests_total": 4,
+        "pass_rate": 0.0,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 7727,
+        "completion_tokens": 2258,
+        "total_tokens": 9985,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0,
+        "k": 4
+      },
+      {
+        "task": "text_index",
+        "arch": "Monolithic",
+        "tests_passed": 2,
+        "tests_total": 4,
+        "pass_rate": 0.5,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 7231,
+        "completion_tokens": 2037,
+        "total_tokens": 9268,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0,
+        "k": 4
+      },
+      {
+        "task": "order_ledger",
+        "arch": "Monolithic",
+        "tests_passed": 0,
+        "tests_total": 8,
+        "pass_rate": 0.0,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 26415,
+        "completion_tokens": 4757,
+        "total_tokens": 31172,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0,
+        "k": 8
+      },
+      {
+        "task": "workflow_dag",
+        "arch": "Monolithic",
+        "tests_passed": 0,
+        "tests_total": 8,
+        "pass_rate": 0.0,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 25535,
+        "completion_tokens": 4950,
+        "total_tokens": 30485,
+        "regressions": 0,
+        "syntax_failures": 9,
+        "rollbacks": 0,
+        "k": 8
       }
     ],
     "SlidingWindow": [
@@ -100,7 +324,8 @@
         "total_tokens": 5646,
         "regressions": 0,
         "syntax_failures": 0,
-        "rollbacks": 0
+        "rollbacks": 0,
+        "k": 4
       },
       {
         "task": "interval_ops",
@@ -114,7 +339,8 @@
         "total_tokens": 9063,
         "regressions": 0,
         "syntax_failures": 5,
-        "rollbacks": 0
+        "rollbacks": 0,
+        "k": 4
       },
       {
         "task": "stats_utils",
@@ -128,7 +354,83 @@
         "total_tokens": 516,
         "regressions": 0,
         "syntax_failures": 0,
-        "rollbacks": 0
+        "rollbacks": 0,
+        "k": 4
+      },
+      {
+        "task": "kv_store",
+        "arch": "SlidingWindow",
+        "tests_passed": 0,
+        "tests_total": 4,
+        "pass_rate": 0.0,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 4873,
+        "completion_tokens": 1815,
+        "total_tokens": 6688,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0,
+        "k": 4
+      },
+      {
+        "task": "graph_ops",
+        "arch": "SlidingWindow",
+        "tests_passed": 0,
+        "tests_total": 4,
+        "pass_rate": 0.0,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 5808,
+        "completion_tokens": 2230,
+        "total_tokens": 8038,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0,
+        "k": 4
+      },
+      {
+        "task": "text_index",
+        "arch": "SlidingWindow",
+        "tests_passed": 2,
+        "tests_total": 4,
+        "pass_rate": 0.5,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 5390,
+        "completion_tokens": 2035,
+        "total_tokens": 7425,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0,
+        "k": 4
+      },
+      {
+        "task": "order_ledger",
+        "arch": "SlidingWindow",
+        "tests_passed": 0,
+        "tests_total": 8,
+        "pass_rate": 0.0,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 16475,
+        "completion_tokens": 4327,
+        "total_tokens": 20802,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0,
+        "k": 8
+      },
+      {
+        "task": "workflow_dag",
+        "arch": "SlidingWindow",
+        "tests_passed": 0,
+        "tests_total": 8,
+        "pass_rate": 0.0,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 16051,
+        "completion_tokens": 4950,
+        "total_tokens": 21001,
+        "regressions": 0,
+        "syntax_failures": 9,
+        "rollbacks": 0,
+        "k": 8
       }
     ],
     "Flat_Gate": [
@@ -144,7 +446,8 @@
         "total_tokens": 1718,
         "regressions": 0,
         "syntax_failures": 0,
-        "rollbacks": 0
+        "rollbacks": 0,
+        "k": 4
       },
       {
         "task": "interval_ops",
@@ -158,7 +461,8 @@
         "total_tokens": 3521,
         "regressions": 0,
         "syntax_failures": 0,
-        "rollbacks": 0
+        "rollbacks": 0,
+        "k": 4
       },
       {
         "task": "stats_utils",
@@ -172,7 +476,83 @@
         "total_tokens": 438,
         "regressions": 0,
         "syntax_failures": 0,
-        "rollbacks": 0
+        "rollbacks": 0,
+        "k": 4
+      },
+      {
+        "task": "kv_store",
+        "arch": "Flat_Gate",
+        "tests_passed": 1,
+        "tests_total": 4,
+        "pass_rate": 0.25,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 3119,
+        "completion_tokens": 2110,
+        "total_tokens": 5229,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0,
+        "k": 4
+      },
+      {
+        "task": "graph_ops",
+        "arch": "Flat_Gate",
+        "tests_passed": 4,
+        "tests_total": 4,
+        "pass_rate": 1.0,
+        "full_module_pass": 1.0,
+        "prompt_tokens": 225,
+        "completion_tokens": 280,
+        "total_tokens": 505,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0,
+        "k": 4
+      },
+      {
+        "task": "text_index",
+        "arch": "Flat_Gate",
+        "tests_passed": 3,
+        "tests_total": 4,
+        "pass_rate": 0.75,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 2186,
+        "completion_tokens": 1480,
+        "total_tokens": 3666,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0,
+        "k": 4
+      },
+      {
+        "task": "order_ledger",
+        "arch": "Flat_Gate",
+        "tests_passed": 2,
+        "tests_total": 8,
+        "pass_rate": 0.25,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 6242,
+        "completion_tokens": 3157,
+        "total_tokens": 9399,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0,
+        "k": 8
+      },
+      {
+        "task": "workflow_dag",
+        "arch": "Flat_Gate",
+        "tests_passed": 4,
+        "tests_total": 8,
+        "pass_rate": 0.5,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 5797,
+        "completion_tokens": 3123,
+        "total_tokens": 8920,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0,
+        "k": 8
       }
     ],
     "CMAC": [
@@ -188,7 +568,8 @@
         "total_tokens": 1054,
         "regressions": 0,
         "syntax_failures": 0,
-        "rollbacks": 0
+        "rollbacks": 0,
+        "k": 4
       },
       {
         "task": "interval_ops",
@@ -202,7 +583,8 @@
         "total_tokens": 1365,
         "regressions": 0,
         "syntax_failures": 0,
-        "rollbacks": 0
+        "rollbacks": 0,
+        "k": 4
       },
       {
         "task": "stats_utils",
@@ -216,9 +598,207 @@
         "total_tokens": 1468,
         "regressions": 0,
         "syntax_failures": 0,
-        "rollbacks": 0
+        "rollbacks": 0,
+        "k": 4
+      },
+      {
+        "task": "kv_store",
+        "arch": "CMAC",
+        "tests_passed": 4,
+        "tests_total": 4,
+        "pass_rate": 1.0,
+        "full_module_pass": 1.0,
+        "prompt_tokens": 625,
+        "completion_tokens": 165,
+        "total_tokens": 790,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0,
+        "k": 4
+      },
+      {
+        "task": "graph_ops",
+        "arch": "CMAC",
+        "tests_passed": 4,
+        "tests_total": 4,
+        "pass_rate": 1.0,
+        "full_module_pass": 1.0,
+        "prompt_tokens": 731,
+        "completion_tokens": 264,
+        "total_tokens": 995,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0,
+        "k": 4
+      },
+      {
+        "task": "text_index",
+        "arch": "CMAC",
+        "tests_passed": 2,
+        "tests_total": 4,
+        "pass_rate": 0.5,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 1022,
+        "completion_tokens": 262,
+        "total_tokens": 1284,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0,
+        "k": 4
+      },
+      {
+        "task": "order_ledger",
+        "arch": "CMAC",
+        "tests_passed": 1,
+        "tests_total": 8,
+        "pass_rate": 0.125,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 1646,
+        "completion_tokens": 399,
+        "total_tokens": 2045,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0,
+        "k": 8
+      },
+      {
+        "task": "workflow_dag",
+        "arch": "CMAC",
+        "tests_passed": 3,
+        "tests_total": 8,
+        "pass_rate": 0.375,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 2057,
+        "completion_tokens": 575,
+        "total_tokens": 2632,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0,
+        "k": 8
+      }
+    ],
+    "CMAC_Sig": [
+      {
+        "task": "task_queue",
+        "arch": "CMAC_Sig",
+        "tests_passed": 1,
+        "tests_total": 4,
+        "pass_rate": 0.25,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 599,
+        "completion_tokens": 389,
+        "total_tokens": 988,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0,
+        "k": 4
+      },
+      {
+        "task": "interval_ops",
+        "arch": "CMAC_Sig",
+        "tests_passed": 0,
+        "tests_total": 4,
+        "pass_rate": 0.0,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 720,
+        "completion_tokens": 565,
+        "total_tokens": 1285,
+        "regressions": 0,
+        "syntax_failures": 0,
+        "rollbacks": 0,
+        "k": 4
+      },
+      {
+        "task": "stats_utils",
+        "arch": "CMAC_Sig",
+        "tests_passed": 3,
+        "tests_total": 4,
+        "pass_rate": 0.75,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 673,
+        "completion_tokens": 579,
+        "total_tokens": 1252,
+        "regressions": 4,
+        "syntax_failures": 0,
+        "rollbacks": 2,
+        "k": 4
+      },
+      {
+        "task": "kv_store",
+        "arch": "CMAC_Sig",
+        "tests_passed": 2,
+        "tests_total": 4,
+        "pass_rate": 0.5,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 681,
+        "completion_tokens": 364,
+        "total_tokens": 1045,
+        "regressions": 4,
+        "syntax_failures": 0,
+        "rollbacks": 2,
+        "k": 4
+      },
+      {
+        "task": "graph_ops",
+        "arch": "CMAC_Sig",
+        "tests_passed": 3,
+        "tests_total": 4,
+        "pass_rate": 0.75,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 680,
+        "completion_tokens": 426,
+        "total_tokens": 1106,
+        "regressions": 4,
+        "syntax_failures": 0,
+        "rollbacks": 2,
+        "k": 4
+      },
+      {
+        "task": "text_index",
+        "arch": "CMAC_Sig",
+        "tests_passed": 1,
+        "tests_total": 4,
+        "pass_rate": 0.25,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 630,
+        "completion_tokens": 602,
+        "total_tokens": 1232,
+        "regressions": 4,
+        "syntax_failures": 0,
+        "rollbacks": 4,
+        "k": 4
+      },
+      {
+        "task": "order_ledger",
+        "arch": "CMAC_Sig",
+        "tests_passed": 1,
+        "tests_total": 8,
+        "pass_rate": 0.125,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 1253,
+        "completion_tokens": 634,
+        "total_tokens": 1887,
+        "regressions": 8,
+        "syntax_failures": 0,
+        "rollbacks": 8,
+        "k": 8
+      },
+      {
+        "task": "workflow_dag",
+        "arch": "CMAC_Sig",
+        "tests_passed": 3,
+        "tests_total": 8,
+        "pass_rate": 0.375,
+        "full_module_pass": 0.0,
+        "prompt_tokens": 1314,
+        "completion_tokens": 1211,
+        "total_tokens": 2525,
+        "regressions": 12,
+        "syntax_failures": 0,
+        "rollbacks": 5,
+        "k": 8
       }
     ]
   },
-  "runtime_seconds": 1354.64
+  "runtime_seconds": 222.83
 }

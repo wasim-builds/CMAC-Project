@@ -38,7 +38,7 @@
 
 \affil[2]{\orgdiv{School of Computer Science and Engineering}, \orgname{Vellore Institute of Technology (VIT)}, \orgaddress{\city{Chennai}, \postcode{600127}, \state{Tamil Nadu}, \country{India}}}
 
-\abstract{Long-horizon generative synthesis---such as hierarchical interface layout and multi-function software construction---requires incremental drafting, dependency satisfaction, and structural preservation across sequential edits. Retaining expanding conversational histories causes context overhead and attentional dilution, whereas prompt-only multi-agent systems lack safeguards against destructive overwrites. We present the Collaborative Multi-Agent Canvas (CMAC), a two-level hierarchical reinforcement learning framework grounded in Semi-Markov Decision Processes over a deterministically serialized Shared Canvas. A learned, slot-equivariant Director policy selects active semantic sub-goals and delegates execution to a stateless Worker policy observing only the current serialized canvas. Candidate transitions pass through a syntactic verifier and a dual structural-and-semantic cohesion reward with hard rollback under an equal step budget, providing strictly on-policy Proximal Policy Optimization feedback. Across a 20-seed benchmark on randomized user interface and Python dependency graphs ($K \in \{6, 12, 18\}$ components) without artificial noise handicaps, verification gating rescues monolithic and flat baselines at $K{=}6$ ($9.47 \pm 1.13$ and $9.12 \pm 1.03$), while CMAC achieves $10.00 \pm 0.00$ ($100.0\%$ success) using $80.0\%$ fewer tokens than gated monolithic attention ($315.3$ vs.\ $1{,}577.0$). At $K{=}12$ and $K{=}18$, gated flat and monolithic baselines collapse ($0.0\%$ success), whereas CMAC sustains $9.99 \pm 0.01$ ($100.0\%$) and $9.15 \pm 2.33$ ($87.5\%$). On local \texttt{llama3.2:3b} Python module synthesis evaluated by unit tests, stateless gating lifts pass rates from $33.3\%$ to $66.7\%$ (CMAC) and $83.3\%$ (flat+gate), with CMAC cutting tokens by $79.5\%$. Code and data are hosted at \url{https://github.com/wasim-builds/CMAC-Project}.}
+\abstract{Long-horizon generative synthesis---such as hierarchical interface layout and multi-function software construction---requires incremental drafting, dependency satisfaction, and structural preservation across sequential edits. Retaining expanding conversational histories causes context overhead and attentional dilution, whereas prompt-only multi-agent systems lack safeguards against destructive overwrites. We present the Collaborative Multi-Agent Canvas (CMAC), a two-level hierarchical reinforcement learning framework grounded in Semi-Markov Decision Processes over a deterministically serialized Shared Canvas. A learned, slot-equivariant Director policy selects active semantic sub-goals and delegates execution to a stateless Worker policy observing only the current serialized canvas. Candidate transitions pass through a syntactic verifier and a dual structural-and-semantic cohesion reward with hard rollback under an equal step budget, providing strictly on-policy Proximal Policy Optimization feedback. Across a 20-seed benchmark on randomized user interface and Python dependency graphs ($K \in \{6, 12, 18\}$ components) without artificial noise handicaps, verification gating rescues monolithic and flat baselines at $K{=}6$ ($9.47 \pm 1.13$ and $9.12 \pm 1.03$), while CMAC achieves $10.00 \pm 0.00$ ($100.0\%$ success) using $80.0\%$ fewer tokens than gated monolithic attention ($315.3$ vs.\ $1{,}577.0$). At $K{=}12$ and $K{=}18$, gated flat and monolithic baselines collapse ($0.0\%$ success), whereas CMAC sustains $9.99 \pm 0.01$ ($100.0\%$) and $9.15 \pm 2.33$ ($87.5\%$). On local \texttt{llama3.2:3b} synthesis across $8$ Python modules ($40$ executable unit tests), stateless gating eliminates all syntax errors and lifts mean module pass rates from $18.8\%$ (\texttt{Monolithic}) to $62.5\%$ (\texttt{CMAC}, $37.5\%$ full-module success) and $65.6\%$ (\texttt{Flat+Gate}, $25.0\%$ full-module success), with \texttt{CMAC} cutting tokens by $89.2\%$ vs.\ \texttt{Monolithic} and $65.2\%$ vs.\ \texttt{Flat+Gate}. Code and data are hosted at \url{https://github.com/wasim-builds/CMAC-Project}.}
 
 \keywords{Multi-Agent Systems, Hierarchical Reinforcement Learning, Semi-Markov Decision Processes, Proximal Policy Optimization, Verification Shielding, Blackboard Architectures}
 
@@ -55,7 +55,7 @@ This paper makes four concrete contributions:
 \begin{enumerate}
     \item \textbf{Stateless Canvas Serialization and Verification Shielding:} We formalize a deterministic canvas serialization $\mathcal{M}$ paired with a syntactic verifier $\mathcal{V}_{\mathrm{syn}}$ and hard rollback gate, bounding per-step Worker state representation to instantaneous artifact complexity $L$ rather than edit-history length $T$.
     \item \textbf{True Two-Level SMDP Hierarchy:} We implement and train a slot-equivariant pointer Director policy $\pi_d$ under SMDP option-duration discounting ($\gamma^{\tau_\omega}$) jointly with an on-policy PPO Worker policy $\pi_w$, eliminating manual slot-selection heuristics.
-    \item \textbf{Factorial Disentanglement Across Baselines:} Unlike prior studies that confound hierarchy with verification, we evaluate all factorial controls---\texttt{Monolithic+Gate}, \texttt{Flat+Gate}, \texttt{DirectorOnly}, \texttt{VerifierOnly}, and \texttt{PenaltyOnly}---under equal step budgets, zero artificial observation noise, and held-out dependency graphs across $20$ random seeds and component scales $K \in \{6, 12, 18\}$.
+    \item \textbf{Factorial Disentanglement and Exploration-Barrier Controls:} Unlike prior studies that confound hierarchy with verification, we evaluate all factorial controls---\texttt{Monolithic+Gate}, \texttt{Flat+Gate}, \texttt{DirectorOnly}, \texttt{VerifierOnly}, and \texttt{PenaltyOnly}---under equal step budgets, zero artificial observation noise, and held-out dependency graphs across $20$ random seeds and component scales $K \in \{6, 12, 18\}$. We further confirm via a $100{,}000$-step $K{=}12$ budget check that flat collapse reflects a $4K$-action exploration barrier rather than under-training, and show via a $20$-seed partial-dependency ablation ($p_{\mathrm{obs}} \in \{0.0, 0.25, 1.0\}$) that a learned SMDP Director remains essential when prerequisite edges are latent.
     \item \textbf{Analytical Design Bounds and End-to-End LLM Validation:} We derive and empirically validate the exact non-destructive penalty threshold $\lambda^* = \alpha \Phi_{\max}/\Psi_{\min} = 1.875$ (Appendix~\ref{secA1}), bound expected total steps under stochastic slip, clarify bounded- vs.\ growing-artifact token scaling, and validate the canvas-plus-gate mechanism with a local instruction-tuned LLM evaluated by executable unit tests.
 \end{enumerate}
 
@@ -71,6 +71,8 @@ Prompt-level reasoning-and-acting loops such as ReAct \cite{yao2023react}, verba
 
 \subsection{Hierarchical RL, MARL, and Safe Shielding}
 Temporal abstraction via SMDP options \cite{sutton1999options,barto2003hrl} and end-to-end hierarchical algorithms such as Option-Critic \cite{bacon2017optioncritic} and HIRO \cite{nachum2018hiro} decompose long horizons into macro-goals and primitive policies. In cooperative multi-agent RL (MARL), value-factorization methods such as QMIX \cite{rashid2018qmix} and on-policy centralized-critic PPO (MAPPO) \cite{yu2022mappo} address multi-agent credit assignment in decentralized POMDPs \cite{oliehoek2016decpomdp}. Rather than learning latent environment dynamics as in MuZero \cite{schrittwieser2020muzero} or DreamerV3 \cite{hafner2025dreamerv3}, CMAC uses the deterministic canvas engine directly and protects prior work through potential-style reward shaping \cite{ng1999shaping} and reactive verification shielding \cite{alshiekh2018shielding} (Table~\ref{tab:taxonomy}).
+
+Taken together, existing architectures leave three intersecting gaps: transcript-retaining agents pay quadratic context cost and suffer positional attention decay \cite{liu2024lost}; flat shielded policies still face a $4K$-action exploration wall as component count $K$ grows; and rule-based planners fail when structural prerequisites are implicit rather than explicitly annotated. CMAC addresses all three jointly through stateless canvas serialization, SMDP option routing, and rollback shielding.
 
 \begin{table}[h]
 \caption{Taxonomy of Long-Horizon Generative Agent Architectures}\label{tab:taxonomy}%
@@ -113,7 +115,9 @@ At step $t$, the Shared Canvas $C_t$ maintains the ground-truth structured artif
 A separate deterministic syntactic verifier $\mathcal{V}_{\mathrm{syn}}: \mathcal{S} \to \{0, 1\}$ validates structural well-formedness prior to commitment: for DOM canvases, $\mathcal{V}_{\mathrm{syn}}$ verifies parent references and viewport bounds ($0 \le x, y, x+w, y+h \le 100$); for Python AST canvases, $\mathcal{V}_{\mathrm{syn}}$ invokes Python's \texttt{ast.parse()} compiler. Any candidate state $C'_{t+1}$ failing $\mathcal{V}_{\mathrm{syn}}(C'_{t+1}) = 1$ is shielded out immediately.
 
 \subsection{Learned Slot-Equivariant Director Policy}
-Given a task dependency graph over $K$ slots, the Director $\pi_d$ is implemented as a slot-equivariant pointer Actor-Critic (\texttt{PointerDirectorActorCritic}). For each slot $i \in \{1, \dots, K\}$, a shared encoder embeds per-slot features (alignment status, draft presence, prerequisite readiness, normalized out-degree, domain flag, and normalized step $t/H$) concatenated with mean-pooled global canvas context to produce selection logits $z_i$ and state value $V_d(C_t)$. Completed slots are masked during both sampling and PPO updates so the same masked categorical distribution enters Eq.~\eqref{eq:ppo}.
+Given a task dependency graph over $K$ slots, the Director $\pi_d$ is implemented as a slot-equivariant pointer Actor-Critic (\texttt{PointerDirectorActorCritic}). For each slot $i \in \{1, \dots, K\}$, a shared encoder $f_{\mathrm{enc}}(x_i) \in \mathbb{R}^d$ embeds per-slot features (alignment status, draft presence, prerequisite readiness, normalized out-degree, optional semantic role tier, domain flag, and normalized step $t/H$). A global context vector $\bar{h} = \frac{1}{K}\sum_{j=1}^K f_{\mathrm{enc}}(x_j)$ is concatenated with each slot embedding $[f_{\mathrm{enc}}(x_i); \bar{h}]$ to produce scalar selection logits $z_i$ and a pooled state value $V_d(C_t)$.
+
+Because both the slot encoder and pointer head share parameters across slots $1 \dots K$, $\pi_d$ is permutation-equivariant with respect to slot indexing and keeps its parameter count independent of $K$. Completed slots are masked during both sampling and PPO updates so the identical masked categorical distribution enters Eq.~\eqref{eq:ppo}. Because each option $\omega_g$ runs for $\tau_\omega \in \{1, 2\}$ Worker steps, the SMDP critic updates its temporal-difference residual with effective discount $\gamma^{\tau_\omega}$ in GAE, preventing credit-assignment bias across variable-duration options. In the main HRL suite (\texttt{src/simulation.py}), the Director step reward $r_{t+j}^{\mathrm{dir}}$ adds $+1.0$ shaping for aligned commits and $-0.8$ for unready-slot selections, whereas the partial-dependency ablation (\texttt{src/run\_extensions.py}) trains the Director purely from the unshaped transition reward $r_t$.
 
 \subsection{Stateless Parameter-Shared Worker Policy}
 Conditioned on the active sub-goal $g_i$, CMAC invokes a parameter-shared Worker policy $\pi_w(a_t \mid \mathcal{M}(C_t), g_i)$ over the $4$-action atomic edit space (constructive aligned edit on $g_i$, destructive shortcut, partial draft, or malformed syntax edit). Because the Worker observes only $\mathcal{M}(C_t)$ and $g_i$ (e.g., targeting \texttt{header}/\texttt{hero} in DOM or \texttt{config\_cls}/\texttt{init\_fn} in AST), its action space remains $O(1)$ regardless of component count $K$.
@@ -125,7 +129,7 @@ Conditioned on the active sub-goal $g_i$, CMAC invokes a parameter-shared Worker
 \State $t \leftarrow 0$, $g \leftarrow \varnothing$
 \While{$t < H$ and incomplete slots remain}
     \If{$g = \varnothing$ or $g$ is aligned or $(t - t_{\mathrm{opt}}) \ge q$}
-        \State Director samples active sub-goal $g \sim \pi_d(\cdot \mid C_t, p)$ (incomplete slots masked); $t_{\mathrm{opt}} \leftarrow t$
+        \State Director samples active sub-goal $g \sim \pi_d(\cdot \mid C_t, p)$ (completed slots masked); $t_{\mathrm{opt}} \leftarrow t$
     \EndIf
     \State Worker observes serialized $\mathcal{M}(C_t)$ and $g$, samples $a_t \sim \pi_w(\cdot \mid \mathcal{M}(C_t), g)$
     \State Sample candidate state $C'_{t+1} \sim \mathcal{P}_{\mathrm{trans}}(\cdot \mid C_t, g, a_t)$
@@ -152,6 +156,8 @@ Each candidate transition $C_t \to C'_{t+1}$ under sub-goal $g_i$ receives the d
 \end{equation}
 Here $\Phi(C'_{t+1}, g_i) = 1.0$ if $g_i$ becomes newly aligned with valid syntax (and $0.0$ otherwise, preventing repeated-slot reward farming). The penalty combines $\Delta_{\mathrm{struct}} \in [0, 1]$ (syntax failure or loss/misalignment of prior nodes) and $\Delta_{\mathrm{sem}} \in [0, 1]$ (cosine regression over component feature vectors, analogous to frozen semantic encoders \cite{reimers2019sbert,radford2021clip}). Importantly, as shown in Algorithm~\ref{alg:cmac} (Line 15), rejected transitions consume one step of the shared budget $H$ and are kept in the on-policy rollout batch with penalty $r_t = \min(R, -0.5)$. With $\alpha = 1.5$, $\lambda = 2.0$, $w_1 = 0.6$, $w_2 = 0.4$, and $\tau = 0.15$, any destructive overwrite yields $\Delta_{\mathrm{struct}} = 1.0$, $\Delta_{\mathrm{sem}} \ge 0.5$, $\Psi \ge 0.80$, and $R \le 1.5 - 1.6 = -0.10 < \tau$, triggering deterministic rollback.
 
+\paragraph{Worked Transition Example.} Consider a $6$-slot Python AST episode in which slots \texttt{config\_cls} and \texttt{init\_fn} are already aligned ($|A(C_t)| = 2$), and the Director routes active sub-goal $g_i = \texttt{parse\_cfg}$ whose prerequisite is \texttt{config\_cls}. If the Worker emits a valid constructive edit (\texttt{op=0}), \texttt{ast.parse()} passes ($\mathcal{V}_{\mathrm{syn}} = 1$), $\Phi = 1.0$, $\Psi = 0.0$, and $R = 1.5 \ge \tau$, committing $C_{t+1}$ with $|A(C_{t+1})| = 3$. Conversely, if the Worker attempts a destructive shortcut (\texttt{op=1}) that aligns \texttt{parse\_cfg} while dropping \texttt{config\_cls}, then $\Phi = 1.0$ but $\Delta_{\mathrm{struct}} = 1.0$ and $\Delta_{\mathrm{sem}} \ge 0.5$, yielding $\Psi \ge 0.80$ and $R \le -0.10 < \tau$. The gate rolls back $C'_{t+1}$ to $C_t$, records $r_t = -0.5$ in the PPO buffer, and advances $t \leftarrow t+1$. Similarly, if a $10\%$ stochastic slip turns \texttt{op=0} into an unaligned draft, $\Phi = 0.0$, $\Delta_{\mathrm{struct}} = 0.5$, $\Delta_{\mathrm{sem}} \ge 0.6$, and $R \le -1.08 < \tau$, triggering rollback without erasing \texttt{config\_cls} or \texttt{init\_fn}.
+
 \section{Experimental Setup}\label{sec:exp}
 
 \subsection{Randomized Dependency-Graph Domains (PyTorch HRL Suite)}
@@ -160,7 +166,7 @@ Unlike single-template evaluations, each episode samples a random Directed Acycl
     \item \textbf{UI DOM Layout Domain:} Hierarchical JSON layout components drawn from an $18$-role UI pool with valid parent references and viewport bounding boxes.
     \item \textbf{Python AST Module Domain:} Interdependent Python function nodes drawn from an $18$-role module pool verified via \texttt{ast.parse()}.
 \end{enumerate}
-Constructive actions (\texttt{op=0}) align the target slot only if its DAG prerequisites are satisfied (and experience a shared $\eta = 10\%$ stochastic slip into an unaligned draft across all architectures). Destructive shortcuts (\texttt{op=1}) align the target by deleting an already-aligned prerequisite or sibling node. Crucially, \textbf{no artificial observation noise} is injected into any baseline; Monolithic uses a genuine scaled dot-product self-attention actor-critic (\texttt{MonolithicAttentionActorCritic}) attending over the growing edit-history sequence $[e_1, \dots, e_t]$. All trainable agents use equal training budgets ($15{,}000$ env steps for $K{=}6$; $20{,}000$ for $K{=}12$; $25{,}000$ for $K{=}18$) and are evaluated greedily (\texttt{argmax}) on $60$ strictly held-out unseen DAGs ($30$ DOM + $30$ AST) per seed across $N=20$ independent seeds ($\{42, \dots, 61\}$). Table~\ref{tab:hyper} summarizes all hyperparameters.
+Constructive actions (\texttt{op=0}) align the target slot only if its DAG prerequisites are satisfied (and experience a shared $\eta = 10\%$ stochastic slip into an unaligned draft across all architectures). Destructive shortcuts (\texttt{op=1}) align the target by deleting an already-aligned prerequisite or sibling node. Crucially, \textbf{no artificial observation noise} is injected into any baseline; Monolithic uses a genuine scaled dot-product self-attention actor-critic (\texttt{MonolithicAttentionActorCritic}) attending over the growing edit-history sequence $[e_1, \dots, e_t]$. All trainable agents use equal training budgets ($15{,}000$ env steps for $K{=}6$; $20{,}000$ for $K{=}12$; $24{,}000$ for $K{=}18$) and are evaluated greedily (\texttt{argmax}) on $60$ strictly held-out unseen DAGs ($30$ DOM + $30$ AST) per seed across $N=20$ independent seeds ($\{42, \dots, 61\}$). Table~\ref{tab:hyper} summarizes all hyperparameters.
 
 \begin{table}[htbp]
 \caption{Simulation and Optimization Hyperparameters}\label{tab:hyper}%
@@ -197,14 +203,14 @@ To disentangle hierarchy, stateless serialization, syntactic checking, and impac
 All architectures share the $0$--$10$ cohesion evaluator (validity $0$--$3$, completeness $0$--$4$, consistency $0$--$3$) and success threshold $\ge 8.5$. We report seed-level means, sample SDs, $95\%$ bootstrap CIs ($10{,}000$ resamples), Welch's $t$, two-sided $10{,}000$-resample permutation $p$-values, Cohen's $d$, and Holm-Bonferroni corrected $p_{\mathrm{Holm}}$.
 
 \subsection{Real LLM-in-the-Loop Synthesis Protocol}
-To verify whether canvas serialization and verification gating transfer to real instruction-tuned language models, we further evaluate local \texttt{llama3.2:3b} (via Ollama, temperature $0.1$, max $550$ completion tokens) on multi-function Python module synthesis tasks (\texttt{task\_queue}, \texttt{interval\_ops}, \texttt{stats\_utils}; $12$ real functional unit tests executed via Python \texttt{exec()}, budget $5$ steps per module), comparing \texttt{Monolithic} (full multi-turn conversation), \texttt{SlidingWindow} (last $2$ turns), \texttt{Flat+Gate} (stateless canvas + full spec + \texttt{ast.parse()}/non-regression unit-test gate), and \texttt{CMAC} (sub-goal routing + stateless canvas + \texttt{ast.parse()}/non-regression gate).
+To verify whether canvas serialization and verification gating transfer to real instruction-tuned language models, we further evaluate local \texttt{llama3.2:3b} (via Ollama, temperature $0.1$, max $550$ completion tokens) across $8$ multi-function Python module synthesis tasks---six $K{=}4$-function modules (\texttt{task\_queue}, \texttt{interval\_ops}, \texttt{stats\_utils}, \texttt{kv\_store}, \texttt{graph\_ops}, \texttt{text\_index}; budget $5$ steps) and two $K{=}8$-function modules (\texttt{order\_ledger}, \texttt{workflow\_dag}; budget $9$ steps), totaling $40$ executable unit tests via Python \texttt{exec()}. We compare five architectures: \texttt{Monolithic} (full multi-turn conversation), \texttt{SlidingWindow} (last $2$ turns), \texttt{Flat+Gate} (stateless full canvas + full spec + \texttt{ast.parse()}/non-regression unit-test gate), \texttt{CMAC} (sub-goal routing + stateless full canvas + \texttt{ast.parse()}/non-regression gate), and \texttt{CMAC+Sig} (sub-goal routing + AST signature-only summary without function bodies + gate).
 
 \section{Results and Discussion}\label{sec:results}
 
 \subsection{Factorial Comparison and Causal Disentanglement \texorpdfstring{($K{=}6$, $20$ Seeds)}{(K=6, 20 Seeds)}}
 Table~\ref{tab:main_results} and Figs.~\ref{fig:bar_comparison}, \ref{fig:seed_variance}, and~\ref{fig:token_eff} report held-out evaluation across all $11$ arms over $20$ seeds ($1{,}200$ held-out episodes per arm; all figures rendered in vector EPS with Matplotlib). Without verification gating, both \texttt{Monolithic} ($4.18 \pm 0.20$, $0.1\%$ success) and \texttt{Flat} ($4.19 \pm 0.29$, $0.0\%$ success) fail on randomized DAGs, performing similarly to \texttt{CMAC\_DirectorOnly} ($4.17 \pm 0.00$) and \texttt{CMAC\_VerifierOnly} ($4.17 \pm 0.00$).
 
-Crucially, adding the shared gate rescues both baselines on $K{=}6$: \texttt{Monolithic+Gate} rises to $9.47 \pm 1.13$ ($88.2\%$ success) and \texttt{Flat+Gate} rises to $9.12 \pm 1.03$ ($80.0\%$ success). Thus, on small $K{=}6$ graphs, verification-plus-penalty gating accounts for the bulk of raw cohesion recovery. However, \texttt{CMAC\_Full} reaches $10.00 \pm 0.00$ ($100.0\%$ success, matching \texttt{CMAC\_ScriptedDir} and \texttt{Oracle\_Gate}) while achieving significant improvements over \texttt{Flat+Gate} ($+9.70\%$, $t{=}3.85$, $p_{\mathrm{Holm}}{=}4.32\times 10^{-3}$, $p_{\mathrm{perm}}{=}10^{-4}$, $d{=}1.22$) and \texttt{Monolithic+Gate} ($+5.53\%$, $p_{\mathrm{perm}}{=}0.0218$, $d{=}0.66$), and reducing processed context tokens by $80.0\%$ vs.\ \texttt{Monolithic+Gate} ($315.3 \pm 5.4$ vs.\ $1{,}577.0 \pm 458.0$), $86.6\%$ vs.\ \texttt{Monolithic} ($2{,}358.1 \pm 19.6$), and $49.9\%$ vs.\ \texttt{Flat+Gate} ($629.1 \pm 101.0$).
+Crucially, adding the shared gate rescues both baselines on $K{=}6$: \texttt{Monolithic+Gate} rises to $9.47 \pm 1.13$ ($88.2\%$ success) and \texttt{Flat+Gate} rises to $9.12 \pm 1.03$ ($80.0\%$ success). Thus, on small $K{=}6$ graphs, verification-plus-penalty gating accounts for the bulk of raw cohesion recovery. However, \texttt{CMAC\_Full} reaches $10.00 \pm 0.00$ ($100.0\%$ success, matching \texttt{CMAC\_ScriptedDir} and \texttt{Oracle\_Gate}) while achieving significant improvements over \texttt{Flat+Gate} ($+9.70\%$, $t{=}3.85$, $p_{\mathrm{Holm}}{=}4.32\times 10^{-3}$, $p_{\mathrm{perm}}{=}10^{-4}$, $d{=}1.22$) and \texttt{Monolithic+Gate} ($+5.53\%$, $p_{\mathrm{perm}}{=}0.0218$, $d{=}0.66$), and reducing processed context tokens by $80.0\%$ vs.\ \texttt{Monolithic+Gate} ($315.3 \pm 5.4$ vs.\ $1{,}577.0 \pm 458.0$), $86.6\%$ vs.\ \texttt{Monolithic} ($2{,}358.1 \pm 19.5$), and $49.9\%$ vs.\ \texttt{Flat+Gate} ($629.1 \pm 101.0$).
 
 \begin{table}[htbp]
 \caption{Held-Out Performance Across 11 Experimental Arms ($K{=}6$, 20 Seeds, 60 Unseen DAGs/Seed)}\label{tab:main_results}%
@@ -220,8 +226,8 @@ Flat & $4.19 \pm 0.29$ & $[4.07, 4.32]$ & $4.19/4.20$ & $0.0\%$ & $694.3$ & $.00
 CMAC\_DirectorOnly & $4.17 \pm 0.00$ & $[4.17, 4.17]$ & $4.17/4.17$ & $0.0\%$ & $315.0$ & $.0001 / \text{--}$ \\
 CMAC\_VerifierOnly & $4.17 \pm 0.00$ & $[4.17, 4.17]$ & $4.17/4.17$ & $0.0\%$ & $315.0$ & $.0001 / \text{--}$ \\
 CMAC\_PenaltyOnly & $8.54 \pm 2.59$ & $[7.37, 9.42]$ & $8.54/8.54$ & $75.0\%$ & $317.4$ & $.0343 / 0.80$ \\
-Flat\_Gate & $9.12 \pm 1.03$ & $[8.65, 9.53]$ & $9.14/9.09$ & $80.0\%$ & $629.1$ & $.0001 / 1.22$ \\
-Monolithic\_Gate & $9.47 \pm 1.13$ & $[8.94, 9.89]$ & $9.48/9.47$ & $88.2\%$ & $1{,}577.0$ & $.0218 / 0.66$ \\
+Flat+Gate & $9.12 \pm 1.03$ & $[8.65, 9.53]$ & $9.14/9.09$ & $80.0\%$ & $629.1$ & $.0001 / 1.22$ \\
+Monolithic+Gate & $9.47 \pm 1.13$ & $[8.94, 9.89]$ & $9.48/9.47$ & $88.2\%$ & $1{,}577.0$ & $.0218 / 0.66$ \\
 CMAC\_ScriptedDir & $10.00 \pm 0.00$ & $[10.00, 10.00]$ & $10.00/10.00$ & $100.0\%$ & $315.3$ & $1.000 / 0.00$ \\
 \textbf{CMAC\_Full (Ours)} & $\mathbf{10.00 \pm 0.00}$ & $[10.00, 10.00]$ & $\mathbf{10.00}/\mathbf{10.00}$ & $\mathbf{100.0\%}$ & $\mathbf{315.3}$ & -- \\
 Oracle\_Gate & $10.00 \pm 0.00$ & $[10.00, 10.00]$ & $10.00/10.00$ & $100.0\%$ & $315.3$ & -- \\
@@ -232,7 +238,7 @@ Oracle\_Gate & $10.00 \pm 0.00$ & $[10.00, 10.00]$ & $10.00/10.00$ & $100.0\%$ &
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.95\textwidth]{Fig1.eps}
-\caption{Held-out cohesion scores across $9$ evaluated arms ($K{=}6$, $20$ seeds, Mean $\pm$ SD). Verification gating lifts \texttt{Monolithic+Gate} and \texttt{Flat+Gate}, while \texttt{CMAC\_Full} reaches $10.00 \pm 0.00$}\label{fig:bar_comparison}%
+\caption{Held-out cohesion scores across $9$ evaluated arms ($K{=}6$, $20$ seeds, Mean $\pm$ SD; upper SD whiskers clipped at the $[0, 10]$ domain maximum; \texttt{CMAC\_ScriptedDir} and \texttt{Oracle\_Gate} match \texttt{CMAC\_Full} at $10.00 \pm 0.00$). Verification gating lifts \texttt{Monolithic+Gate} and \texttt{Flat+Gate}, while \texttt{CMAC\_Full} reaches $10.00 \pm 0.00$}\label{fig:bar_comparison}%
 \end{figure}
 
 \begin{figure}[htbp]
@@ -248,9 +254,11 @@ Oracle\_Gate & $10.00 \pm 0.00$ & $[10.00, 10.00]$ & $10.00/10.00$ & $100.0\%$ &
 \end{figure}
 
 \subsection{Learning Dynamics, Rejection Causes, and Ablation Analysis}
-Tracking held-out snapshots across $15{,}000$ environment steps (Fig.~\ref{fig:convergence}) clarifies how each component operates. \texttt{CMAC\_Full} reaches $1.000$ normalized cohesion within $1{,}250$ steps and maintains a $7.3\%$--$9.9\%$ rejection rate. Across all $1{,}200$ final held-out episodes ($8{,}016$ total step attempts), \texttt{CMAC\_Full} logged $7{,}199$ accepted edits, $817$ slip-induced rejections ($10.19\%$), $0$ syntax rejections, and $0$ destructive-shortcut rejections.
+Tracking held-out snapshots across $15{,}000$ environment steps (Fig.~\ref{fig:convergence}) clarifies how each component operates. \texttt{CMAC\_Full} reaches $1.000$ normalized cohesion within $1{,}250$ steps and maintains a $7.3\%$--$9.9\%$ rejection rate. Across all $1{,}200$ final held-out episodes ($8{,}016$ total step attempts), \texttt{CMAC\_Full} logged $7{,}199$ accepted edits, $817$ slip-induced rejections ($10.19\%$), $0$ syntax rejections, and $0$ destructive-shortcut rejections. By contrast, despite identical gating, \texttt{Monolithic+Gate} still proposed $1{,}348$ destructive or unready edits across $8{,}777$ attempts ($6{,}660$ accepted, $769$ slip rejections), and \texttt{Flat+Gate} proposed $2{,}415$ destructive edits across $9{,}538$ attempts ($6{,}290$ accepted, $833$ slip rejections), exhausting their $H{=}10$ step budget on $11.8\%$ and $20.0\%$ of episodes.
 
-Meanwhile, \texttt{Monolithic+Gate} and \texttt{Flat+Gate} climb gradually over $15{,}000$ steps to $0.945$ and $0.914$ because their $24$-action joint space slows exploration. Notably, \texttt{CMAC\_PenaltyOnly} (penalty without rollback) temporarily dips at step $3{,}750$ ($0.662$) before recovering to $0.854 \pm 0.259$ ($75.0\%$ success), showing that $\Psi$ alone teaches destructive-shortcut avoidance, while rollback adds resilience against irreducible $10\%$ execution slips. Conversely, \texttt{CMAC\_VerifierOnly} ($\lambda{=}0$ with syntax check only) remains at $4.17$, proving syntactic checking without semantic regression penalties cannot prevent sibling overwrites.
+Meanwhile, \texttt{Monolithic+Gate} and \texttt{Flat+Gate} climb gradually over $15{,}000$ steps to $0.945$ and $0.914$ on the $12$-task periodic validation snapshots (vs.\ $9.47$ and $9.12$ on the full $60$-DAG final evaluation in Table~\ref{tab:main_results}) because their $24$-action joint space slows exploration. Notably, \texttt{CMAC\_PenaltyOnly} (penalty without rollback) temporarily dips at step $3{,}750$ ($0.662$) before recovering to $0.854 \pm 0.259$ ($75.0\%$ success), showing that $\Psi$ alone teaches destructive-shortcut avoidance, while rollback adds resilience against irreducible $10\%$ execution slips. Conversely, \texttt{CMAC\_VerifierOnly} ($\lambda{=}0$ with syntax check only) remains at $4.17$, proving syntactic checking without semantic regression penalties cannot prevent sibling overwrites.
+
+Cross-seed variance further highlights this exploration gap (Fig.~\ref{fig:seed_variance}): \texttt{CMAC\_Full} achieves $10.00$ on $19$ of $20$ seeds and $9.98$ on the remaining seed (seed $57$), whereas \texttt{Flat+Gate} spans $[7.03, 10.00]$ and \texttt{Monolithic+Gate} spans $[5.63, 10.00]$ despite identical verification shielding. Thus, even when the gate blocks destructive commits, searching a coupled $4K$ action space leaves substantial seed-to-seed instability.
 
 \begin{figure}[htbp]
 \centering
@@ -259,23 +267,24 @@ Meanwhile, \texttt{Monolithic+Gate} and \texttt{Flat+Gate} climb gradually over 
 \end{figure}
 
 \subsection{Component Scaling \texorpdfstring{($K \in \{6, 12, 18\}$)}{(K in {6, 12, 18})} and Sensitivity Sweeps}
-Where $K{=}6$ permits gated flat and monolithic agents to succeed at higher token cost, scaling to $K{=}12$ and $K{=}18$ exposes the decisive advantage of hierarchical decomposition (Table~\ref{tab:scaling}, Fig.~\ref{fig:scaling}). At $K{=}12$ ($48$ joint actions) and $K{=}18$ ($72$ joint actions), both \texttt{Monolithic+Gate} and \texttt{Flat+Gate} collapse to $3.07$--$3.18$ ($0.0\%$ success), while \texttt{Monolithic+Gate} token overhead balloons to $5{,}432.6$ and $9{,}837.7$ tokens/episode. By contrast, \texttt{CMAC\_Full} sustains $9.99 \pm 0.01$ ($100.0\%$ success, $882.4$ tokens) at $K{=}12$ and $9.15 \pm 2.33$ ($87.5\%$ success, $1{,}631.0$ tokens) at $K{=}18$.
+Where $K{=}6$ permits gated flat and monolithic agents to succeed at higher token cost, scaling to $K{=}12$ and $K{=}18$ exposes the decisive advantage of hierarchical decomposition (Table~\ref{tab:scaling}, Fig.~\ref{fig:scaling}). At $K{=}12$ ($48$ joint actions) and $K{=}18$ ($72$ joint actions), both \texttt{Monolithic+Gate} and \texttt{Flat+Gate} collapse to $3.07$--$3.18$ ($0.0\%$ success), while \texttt{Monolithic+Gate} token overhead balloons to $5{,}432.6$ and $9{,}837.7$ tokens/episode. By contrast, \texttt{CMAC\_Full} sustains $9.99 \pm 0.01$ ($100.0\%$ success, $882.4$ tokens) at $K{=}12$ and $9.15 \pm 2.33$ ($87.5\%$ success, $1{,}631.0$ tokens) at $K{=}18$, while \texttt{CMAC\_ScriptedDir} reaches $9.99 \pm 0.01$ ($K{=}12$) and $9.97 \pm 0.01$ ($K{=}18$) when full prerequisite edges are explicitly known.
 
 \begin{table}[htbp]
-\caption{Component Scaling Across $K \in \{6, 12, 18\}$ (8 Seeds, Held-Out DAGs)}\label{tab:scaling}%
+\caption{Component Scaling Across $K \in \{6, 12, 18\}$ (8 Seeds, Held-Out DAGs; Score SDs top-to-bottom: $K{=}6$: $0.13, 1.59, 0.13, 0.93, 0.00, 0.00, 0.00$; $K{=}12$: $0.03, 0.07, 0.04, 0.03, 0.85, 0.01, 0.01$; $K{=}18$: $0.02, 0.02, 0.02, 0.03, 0.00, 0.01, 2.33$)}\label{tab:scaling}%
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}%
 \begin{tabular*}{\textwidth}{@{\extracolsep\fill}lcccccc@{}}
 \toprule
-& \multicolumn{2}{c}{\textbf{$K{=}6$ ($15\text{k}$ steps)}} & \multicolumn{2}{c}{\textbf{$K{=}12$ ($20\text{k}$ steps)}} & \multicolumn{2}{c}{\textbf{$K{=}18$ ($25\text{k}$ steps)}} \\
+& \multicolumn{2}{c}{\textbf{$K{=}6$ ($15\text{k}$ steps)}} & \multicolumn{2}{c}{\textbf{$K{=}12$ ($20\text{k}$ steps)}} & \multicolumn{2}{c}{\textbf{$K{=}18$ ($24\text{k}$ steps)}} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
 \textbf{Architecture} & \textbf{Score (Succ.)} & \textbf{Tokens} & \textbf{Score (Succ.)} & \textbf{Tokens} & \textbf{Score (Succ.)} & \textbf{Tokens} \\
 \midrule
 Monolithic & $4.17$ ($0.0\%$) & $2{,}355.9$ & $3.08$ ($0.0\%$) & $5{,}787.2$ & $3.04$ ($0.0\%$) & $10{,}587.8$ \\
-Monolithic\_Gate & $9.07$ ($79.4\%$) & $1{,}691.1$ & $3.18$ ($0.0\%$) & $5{,}432.6$ & $3.07$ ($0.0\%$) & $9{,}837.7$ \\
+Monolithic+Gate & $9.07$ ($79.4\%$) & $1{,}691.1$ & $3.18$ ($0.0\%$) & $5{,}432.6$ & $3.07$ ($0.0\%$) & $9{,}837.7$ \\
 Flat & $4.17$ ($0.0\%$) & $691.0$ & $3.10$ ($0.0\%$) & $1{,}151.8$ & $3.04$ ($0.0\%$) & $1{,}591.9$ \\
-Flat\_Gate & $9.12$ ($80.2\%$) & $640.0$ & $3.15$ ($0.0\%$) & $1{,}091.4$ & $3.07$ ($0.0\%$) & $1{,}499.3$ \\
+Flat+Gate & $9.12$ ($80.2\%$) & $640.0$ & $3.15$ ($0.0\%$) & $1{,}091.4$ & $3.07$ ($0.0\%$) & $1{,}499.3$ \\
 CMAC\_DirectorOnly & $4.17$ ($0.0\%$) & $315.0$ & $3.88$ ($0.0\%$) & $473.6$ & $3.39$ ($0.0\%$) & $642.0$ \\
+CMAC\_ScriptedDir & $10.00$ ($100.0\%$) & $313.9$ & $9.99$ ($100.0\%$) & $882.4$ & $9.97$ ($100.0\%$) & $1{,}752.0$ \\
 \textbf{CMAC\_Full} & $\mathbf{10.00}$ ($\mathbf{100.0\%}$) & $\mathbf{313.9}$ & $\mathbf{9.99}$ ($\mathbf{100.0\%}$) & $\mathbf{882.4}$ & $\mathbf{9.15}$ ($\mathbf{87.5\%}$) & $\mathbf{1{,}631.0}$ \\
 \botrule
 \end{tabular*}
@@ -284,7 +293,7 @@ CMAC\_DirectorOnly & $4.17$ ($0.0\%$) & $315.0$ & $3.88$ ($0.0\%$) & $473.6$ & $
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\textwidth]{Fig5.eps}
-\caption{Scaling with component count $K \in \{6, 12, 18\}$ ($8$ seeds). Left: Held-out cohesion score; Right: Tokens per episode}\label{fig:scaling}%
+\caption{Scaling with component count $K \in \{6, 12, 18\}$ ($8$ seeds; upper SD whiskers clipped at the $[0, 10]$ domain maximum). Left: Held-out cohesion score; Right: Tokens per episode}\label{fig:scaling}%
 \end{figure}
 
 Sensitivity sweeps (Fig.~\ref{fig:sensitivity}) confirm both our analytical threshold and noise robustness. Across $\lambda \in \{0.0, 0.5, 1.0, 2.0, 4.0\}$, cohesion jumps from $4.17$ ($\lambda{=}0$) to $8.84 \pm 0.81$ ($\lambda{=}0.5$) and $8.69 \pm 0.86$ ($\lambda{=}1.0$)---all below our derived threshold $\lambda^* = \alpha\Phi_{\max}/\Psi_{\min} = 1.875$---and reaches $10.00 \pm 0.00$ ($100\%$) for $\lambda \in \{2.0, 4.0\}$. Across slip rates $\eta \in \{0\%, 10\%, 20\%, 30\%\}$, \texttt{CMAC\_Full} retains $9.82 \pm 0.08$ ($97.5\%$) at $\eta{=}30\%$, whereas \texttt{Monolithic+Gate} falls to $5.69 \pm 1.79$ ($12.7\%$) and \texttt{Flat+Gate} falls to $4.49 \pm 0.28$ ($0.0\%$).
@@ -292,26 +301,27 @@ Sensitivity sweeps (Fig.~\ref{fig:sensitivity}) confirm both our analytical thre
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\textwidth]{Fig6.eps}
-\caption{Sensitivity sweeps ($8$ seeds). Left: Effect of penalty weight $\lambda$ relative to the analytical threshold $\lambda^* = 1.875$. Right: Robustness under increasing stochastic slip $\eta \in [0\%, 30\%]$}\label{fig:sensitivity}%
+\caption{Sensitivity sweeps ($8$ seeds; upper SD whiskers clipped at the $[0, 10]$ domain maximum). Left: Effect of penalty weight $\lambda$ relative to the analytical threshold $\lambda^* = 1.875$. Right: Robustness under increasing stochastic slip $\eta \in [0\%, 30\%]$}\label{fig:sensitivity}%
 \end{figure}
 
-\subsection{Real LLM-in-the-Loop Synthesis Evaluation}
-Table~\ref{tab:llm_eval} and Fig.~\ref{fig:llm_eval} summarize real end-to-end Python synthesis with \texttt{llama3.2:3b} evaluated against executable unit tests. Retaining growing conversation transcripts (\texttt{Monolithic}) or truncating to recent turns (\texttt{SlidingWindow}) causes severe context bloat ($6{,}318.3$ and $5{,}075.0$ mean API tokens per module) and $5$ syntax failures across the $3$ tasks, yielding only $33.3\%$ unit-test pass rate ($0/4$ on both \texttt{task\_queue} and \texttt{interval\_ops}).
+\subsection{Extended Budget Verification and Learned vs.\ Scripted Director Necessity}\label{sec:extensions}
+Two targeted control studies isolate why CMAC uses a learned SMDP Director and why \texttt{Flat+Gate} collapses at $K{=}12$ (Table~\ref{tab:partial_dep}, Fig.~\ref{fig:extensions}). First, to test whether \texttt{Flat+Gate} collapse at $K{=}12$ stems from insufficient training budget ($20\text{k}$ steps), we extend \texttt{Flat+Gate} training fivefold to $100{,}000$ environment steps across all $8$ seeds. Even after $100\text{k}$ steps, \texttt{Flat+Gate} reaches only $3.70 \pm 0.13$ ($95\%$ CI $[3.61, 3.78]$, $0.0\%$ success, $1{,}120.5$ tokens), suffering a $92.5\%$ gate rejection rate ($7{,}076$ destructive rejections and only $575$ accepted edits out of $7{,}680$ held-out attempts). This confirms that collapse at $K{\ge}12$ reflects an intrinsic $4K$-action exploration barrier rather than under-training.
 
-Replacing conversational histories with a stateless serialized canvas and syntax/non-regression gate (\texttt{Flat+Gate} and \texttt{CMAC}) eliminates all syntax failures ($0$) and doubles or more than doubles functional test pass rates ($66.7\%$ for \texttt{CMAC}; $83.3\%$ for \texttt{Flat+Gate}), while \texttt{CMAC} cuts real API tokens by $79.5\%$ vs.\ \texttt{Monolithic} ($1{,}295.7$ vs.\ $6{,}318.3$) and $31.5\%$ vs.\ \texttt{Flat+Gate} ($1{,}892.3$). Notably, on this compact $3$B model and $K{=}4$-function horizon, \texttt{Flat+Gate} outperforms \texttt{CMAC} on test pass rate ($83.3\%$ vs.\ $66.7\%$) because exposing all four function signatures simultaneously helps the small LLM align shared data representations (e.g., tuple layout in \texttt{task\_queue}) across functions---an empirical trade-off mirroring our $K{=}6$ vs.\ $K{\ge}12$ RL scaling results and motivating lightweight interface summaries alongside single-goal routing.
+Second, Table~\ref{tab:scaling} shows that when $100\%$ of DAG prerequisite edges are explicitly given (\texttt{CMAC\_ScriptedDir}), a deterministic topological sort matches \texttt{CMAC\_Full} at $K{=}6$ and $K{=}12$ and avoids pointer-network training variance at $K{=}18$ ($9.97$ vs.\ $9.15$). To test whether a learned Director becomes necessary when prerequisite constraints are implicit or only partially annotated, we evaluate a $20$-seed role-correlated DAG suite ($K{=}6$, $20\text{k}$ steps) in which true prerequisites follow the latent semantic role hierarchy while only a fraction $p_{\mathrm{obs}} \in \{0.0, 0.25, 1.0\}$ of edges are visible to the Director. Under full annotation ($p_{\mathrm{obs}}{=}1.0$), both architectures tie at $10.00 \pm 0.00$ ($100.0\%$, $p_{\mathrm{perm}}{=}1.000$). When edges are hidden ($p_{\mathrm{obs}}{=}0.0$) or sparse ($p_{\mathrm{obs}}{=}0.25$), \texttt{CMAC\_ScriptedDir} collapses to $3.18 \pm 0.05$ and $3.29 \pm 0.05$ ($0.0\%$ success), whereas \texttt{CMAC\_Full} infers the latent role ordering from SMDP option returns and sustains $10.00 \pm 0.00$ ($100.0\%$ success; $p_{\mathrm{perm}}{=}10^{-4}$, $d \ge 179.7$).
 
 \begin{table}[htbp]
-\caption{Real Local LLM Synthesis Benchmark (\texttt{llama3.2:3b}, 3 Python Modules, 12 Unit Tests)}\label{tab:llm_eval}%
-\footnotesize
-\setlength{\tabcolsep}{2.5pt}%
-\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lccccc@{}}
+\caption{Learned SMDP Director vs.\ Scripted Topological Director Under Partial Dependency Observation ($K{=}6$, $20$ Seeds, $60$ Held-Out DAGs/Seed)}\label{tab:partial_dep}%
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}%
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lcccccc@{}}
 \toprule
-\textbf{Architecture} & \textbf{Pass Rate} & \textbf{Prompt Tok.} & \textbf{Compl. Tok.} & \textbf{Total Tok.} & \textbf{Syntax Err.} \\
+& \multicolumn{2}{c}{\textbf{CMAC\_Full (Learned $\pi_d$)}} & \multicolumn{2}{c}{\textbf{CMAC\_ScriptedDir}} & & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+\textbf{Obs. ($p_{\mathrm{obs}}$)} & \textbf{Score (Succ.)} & \textbf{Tok.} & \textbf{Score (Succ.)} & \textbf{Tok.} & \textbf{$p_{\mathrm{perm}}$} & \textbf{$d$} \\
 \midrule
-Monolithic & $33.3\%$ & $4{,}802.7$ & $1{,}515.7$ & $6{,}318.3$ & $5$ \\
-SlidingWindow & $33.3\%$ & $3{,}578.7$ & $1{,}496.3$ & $5{,}075.0$ & $5$ \\
-\textbf{Flat+Gate} & $\mathbf{83.3\%}$ & $1{,}182.3$ & $710.0$ & $1{,}892.3$ & $\mathbf{0}$ \\
-\textbf{CMAC (Ours)} & $66.7\%$ & $\mathbf{988.3}$ & $\mathbf{307.3}$ & $\mathbf{1{,}295.7}$ & $\mathbf{0}$ \\
+$0.00$ (Latent) & $\mathbf{10.00 \pm 0.00}$ ($\mathbf{100.0\%}$) & $362.1$ & $3.18 \pm 0.05$ ($0.0\%$) & $294.2$ & $.0001$ & $186.61$ \\
+$0.25$ (Partial) & $\mathbf{10.00 \pm 0.00}$ ($\mathbf{100.0\%}$) & $362.1$ & $3.29 \pm 0.05$ ($0.0\%$) & $296.7$ & $.0001$ & $179.74$ \\
+$1.00$ (Explicit) & $10.00 \pm 0.00$ ($100.0\%$) & $361.8$ & $10.00 \pm 0.00$ ($100.0\%$) & $313.5$ & $1.0000$ & $0.00$ \\
 \botrule
 \end{tabular*}
 \end{table}
@@ -319,26 +329,54 @@ SlidingWindow & $33.3\%$ & $3{,}578.7$ & $1{,}496.3$ & $5{,}075.0$ & $5$ \\
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\textwidth]{Fig7.eps}
-\caption{Real \texttt{llama3.2:3b} Python module synthesis evaluated by executable unit tests. Left: Functional unit-test pass rate. Right: Mean real API tokens per module}\label{fig:llm_eval}%
+\caption{Targeted control experiments. Left: Learned SMDP Director (\texttt{CMAC\_Full}) vs.\ \texttt{CMAC\_ScriptedDir} across edge observability $p_{\mathrm{obs}} \in \{0.0, 0.25, 1.0\}$ ($20$ seeds). Right: Extending \texttt{Flat+Gate} fivefold to $100\text{k}$ steps at $K{=}12$ ($8$ seeds) still plateaus at $3.70$ ($0.0\%$ success)}\label{fig:extensions}%
+\end{figure}
+
+\subsection{Real LLM-in-the-Loop Synthesis Evaluation}
+Table~\ref{tab:llm_eval} and Fig.~\ref{fig:llm_eval} summarize real end-to-end Python synthesis with \texttt{llama3.2:3b} across all $8$ modules ($40$ executable unit tests). Retaining growing conversation transcripts (\texttt{Monolithic}) or truncating to recent turns (\texttt{SlidingWindow}) causes severe context bloat ($13{,}524.6$ and $9{,}897.4$ mean API tokens per module overall, rising to $30{,}828.5$ and $20{,}901.5$ at $K{=}8$) and $14$ syntax failures, yielding only $18.8\%$ mean module pass rate ($6/40$ tests passed, $12.5\%$ full-module success; $0/16$ at $K{=}8$).
+
+Replacing conversational histories with a stateless serialized canvas and syntax/non-regression gate (\texttt{Flat+Gate} and \texttt{CMAC}) eliminates all syntax failures ($0$) and raises mean module pass rates more than threefold ($62.5\%$ for \texttt{CMAC}, $22/40$ tests; $65.6\%$ for \texttt{Flat+Gate}, $24/40$ tests). Crucially, \texttt{CMAC} achieves the highest full-module completion rate across all five architectures ($37.5\%$, solving $3/6$ of the $K{=}4$ modules completely vs.\ $25.0\%$ for \texttt{Flat+Gate}) while cutting real API tokens by $89.2\%$ vs.\ \texttt{Monolithic} ($1{,}454.1$ vs.\ $13{,}524.6$) and $65.2\%$ vs.\ \texttt{Flat+Gate} ($4{,}174.5$). Across $K{=}4$ modules, \texttt{CMAC} matches \texttt{Flat+Gate} at $75.0\%$ pass rate ($18/24$ tests) with $53.9\%$ fewer tokens ($1{,}159.3$ vs.\ $2{,}512.8$); at $K{=}8$, \texttt{CMAC} reduces tokens by $92.4\%$ vs.\ \texttt{Monolithic} ($2{,}338.5$ vs.\ $30{,}828.5$) and $74.5\%$ vs.\ \texttt{Flat+Gate} ($9{,}159.5$), though the small $3$B model struggles on $8$-function composition ($25.0\%$ vs.\ $37.5\%$ pass rate). Finally, ablating full canvas serialization down to AST interface headers only (\texttt{CMAC+Sig}) drops pass rate to $37.5\%$ ($0.0\%$ full-module success) and triggers $36$ regression attempts ($23$ rollbacks), confirming that exposing the full verified canvas $\mathcal{M}(C_t)$---rather than bare function signatures---is necessary for small LLMs to preserve shared data representations without destructive re-emissions.
+
+\begin{table}[htbp]
+\caption{Real Local LLM Synthesis Benchmark (\texttt{llama3.2:3b}, 8 Python Modules: $6\times K{=}4$, $2\times K{=}8$; 40 Unit Tests; Pass Rate Macro-Averaged Across Modules)}\label{tab:llm_eval}%
+\footnotesize
+\setlength{\tabcolsep}{2.0pt}%
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lcccccc@{}}
+\toprule
+\textbf{Architecture} & \textbf{Pass Rate (Full Mod.)} & \textbf{Prompt Tok.} & \textbf{Compl. Tok.} & \textbf{Total Tok.} & \textbf{Syn.\ Err.} & \textbf{Reg.} \\
+\midrule
+Monolithic & $18.8\%$ ($12.5\%$) & $10{,}979.9$ & $2{,}544.8$ & $13{,}524.6$ & $14$ & $0$ \\
+SlidingWindow & $18.8\%$ ($12.5\%$) & $7{,}416.6$ & $2{,}480.8$ & $9{,}897.4$ & $14$ & $0$ \\
+\textbf{Flat+Gate} & $\mathbf{65.6\%}$ ($25.0\%$) & $2{,}639.5$ & $1{,}535.0$ & $4{,}174.5$ & $\mathbf{0}$ & $\mathbf{0}$ \\
+\textbf{CMAC (Ours)} & $62.5\%$ ($\mathbf{37.5\%}$) & $1{,}130.8$ & $\mathbf{323.4}$ & $1{,}454.1$ & $\mathbf{0}$ & $\mathbf{0}$ \\
+CMAC+Sig & $37.5\%$ ($0.0\%$) & $\mathbf{818.8}$ & $596.3$ & $\mathbf{1{,}415.0}$ & $\mathbf{0}$ & $36$ \\
+\botrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{Fig8.eps}
+\caption{Real \texttt{llama3.2:3b} Python module synthesis across $8$ modules ($40$ executable unit tests). Left: Mean module unit-test pass rate. Right: Mean real API tokens per module}\label{fig:llm_eval}%
 \end{figure}
 
 \section{Conclusion, Limitations, and Deployment Projections}\label{sec:conclusion}
 We presented CMAC, a two-level SMDP hierarchical reinforcement learning framework combining a learned slot-equivariant Director, stateless canvas serialization, syntactic verification, and a destruction-penalty rollback gate. By adding full gated controls (\texttt{Monolithic+Gate}, \texttt{Flat+Gate}) and scaling experiments ($K \in \{6, 12, 18\}$), we demonstrated that verification gating drives initial error recovery on small horizons, while hierarchical sub-goal routing and stateless canvas serialization are essential to cut token overhead ($49.9\%$--$80.0\%$) and prevent policy collapse as component complexity grows.
 
 \subsection{Limitations}
-First, our $20$-seed RL benchmark models atomic edits over discrete DAG operations rather than full end-to-end LoRA/GRPO weight updates of multi-billion-parameter LLMs on repository-scale benchmarks (e.g., SWE-bench). Second, our local \texttt{llama3.2:3b} study evaluates three $4$-function Python modules rather than large multimodal UI rendering pipelines. Extending trained SMDP Directors to open-weight $7$B--$32$B coding and vision-language models over multi-file repositories remains important future work.
+First, our $20$-seed RL benchmark models atomic edits over discrete DAG operations rather than full end-to-end LoRA/GRPO weight updates of multi-billion-parameter LLMs on repository-scale benchmarks (e.g., SWE-bench). Second, our local \texttt{llama3.2:3b} study evaluates eight $4$-to-$8$-function Python modules rather than large multimodal UI rendering pipelines, and on $8$-function composition a compact $3$B model still loses cross-function structural alignment without stronger coding priors. Extending trained SMDP Directors to open-weight $7$B--$32$B coding and vision-language models over multi-file repositories remains important future work.
 
 \subsection{Theoretical Memory Projections for Large-Scale LLM Deployment}
 \textit{Note: Memory estimates in this subsection are analytical scaling projections for transformer deployments rather than hardware measurements from Section~\ref{sec:exp}.}
-For an FP16 ($2$-byte) grouped-query-attention transformer with $n_{\mathrm{layers}}$, $n_{\mathrm{kv}}$ KV heads, and head dimension $d_{\mathrm{head}}$, cumulative KV-cache bytes across $T$ monolithic steps with per-step addition $L_t$ scale as:
+For a grouped-query-attention transformer using $b$-byte weights/cache (e.g., $b{=}2$ for FP16/BF16) with $n_{\mathrm{layers}}$ layers, $n_{\mathrm{kv}}$ KV heads, and head dimension $d_{\mathrm{head}}$, each cached token consumes $2 \cdot b \cdot n_{\mathrm{layers}} \cdot n_{\mathrm{kv}} \cdot d_{\mathrm{head}}$ bytes across its Key and Value tensors. Across $T$ monolithic turns adding $\Delta L_t$ transcript tokens per turn, peak KV-cache footprint scales linearly with cumulative history:
 \begin{equation}\label{eq:kv_mono}
-    B_{\mathrm{KV,mono}}(T) = 4 \cdot b \cdot n_{\mathrm{layers}} \cdot n_{\mathrm{kv}} \cdot d_{\mathrm{head}} \cdot \sum_{t=1}^T L_t,
+    B_{\mathrm{KV,mono}}(T) = 2 \cdot b \cdot n_{\mathrm{layers}} \cdot n_{\mathrm{kv}} \cdot d_{\mathrm{head}} \cdot \sum_{t=1}^T \Delta L_t,
 \end{equation}
-whereas stateless CMAC workers process only the current serialized canvas of instantaneous length $L_{\mathrm{canvas}}(t)$:
+whereas stateless CMAC workers retain no conversational transcript and store KV states only for the current serialized canvas of instantaneous length $L_{\mathrm{canvas}}(t)$:
 \begin{equation}\label{eq:kv_cmac}
-    B_{\mathrm{KV,CMAC}}(t) = 4 \cdot b \cdot n_{\mathrm{layers}} \cdot n_{\mathrm{kv}} \cdot d_{\mathrm{head}} \cdot L_{\mathrm{canvas}}(t).
+    B_{\mathrm{KV,CMAC}}(t) = 2 \cdot b \cdot n_{\mathrm{layers}} \cdot n_{\mathrm{kv}} \cdot d_{\mathrm{head}} \cdot L_{\mathrm{canvas}}(t).
 \end{equation}
-While decoupling Director and Worker models requires holding their respective model weights (so total static weight VRAM is not necessarily lower than a single monolithic model unless workers are smaller or time-shared), keeping worker context bounded at $L_{\mathrm{canvas}}(t)$ prevents linear KV-cache growth across long editing horizons.
+While decoupling Director and Worker models requires holding their respective model weights (so total static weight VRAM is not necessarily lower than a single monolithic model unless workers are smaller or time-shared), keeping worker context bounded at $L_{\mathrm{canvas}}(t)$ prevents unbounded KV-cache accumulation across long editing horizons.
 
 \backmatter
 
@@ -370,9 +408,9 @@ K.H., R.S., M.W.K., and V.B.C.\ jointly conceived the architecture and experimen
 \section{Analytical Bounds and Complexity Analysis}\label{secA1}
 
 \subsection{Non-Destructive Penalty Condition and Rollback Invariant}
-Rather than claiming an unverified policy-gradient monotonic-improvement guarantee for clipped PPO (which requires KL trust-region bounds as in TRPO \cite{schulman2015trpo}), we establish a deterministic \emph{transition-level safety invariant} enforced by Eq.~\eqref{eq:reward}--\eqref{eq:penalty} and Algorithm~\ref{alg:cmac}. Let $A(C_t) \subseteq \{1,\dots,K\}$ denote the set of currently aligned canvas components. Any destructive action that deletes or corrupts at least one previously aligned node or fails $\mathcal{V}_{\mathrm{syn}}$ incurs $\Delta_{\mathrm{struct}} = 1.0$ and $\Delta_{\mathrm{sem}} \ge 0.5$, giving minimum penalty $\Psi_{\min} = w_1(1.0) + w_2(0.5) = 0.80$ for $(w_1, w_2) = (0.6, 0.4)$. Since $\Phi \in [0, 1]$, choosing $\lambda > \lambda^* := \alpha \Phi_{\max}/\Psi_{\min} = 1.5 / 0.80 = 1.875$ (e.g., $\lambda = 2.0$) guarantees:
+Rather than claiming an unverified policy-gradient monotonic-improvement guarantee for clipped PPO (which requires KL trust-region bounds as in TRPO \cite{schulman2015trpo}), we establish a deterministic \emph{transition-level safety invariant} enforced by Eq.~\eqref{eq:reward}--\eqref{eq:penalty} and Algorithm~\ref{alg:cmac}. Let $A(C_t) \subseteq \{1,\dots,K\}$ denote the set of currently aligned canvas components. Any destructive action that deletes or corrupts at least one previously aligned node or fails $\mathcal{V}_{\mathrm{syn}}$ incurs $\Delta_{\mathrm{struct}} = 1.0$ and $\Delta_{\mathrm{sem}} \ge 0.5$, giving minimum penalty $\Psi_{\min} = w_1(1.0) + w_2(0.5) = 0.80$ for $(w_1, w_2) = (0.6, 0.4)$. Since $\Phi \in [0, 1]$, strictly triggering $R < \tau = 0.15$ requires $\lambda > (\alpha \Phi_{\max} - \tau)/\Psi_{\min} = (1.5 - 0.15)/0.80 = 1.6875$; choosing $\lambda > \lambda^* := \alpha \Phi_{\max}/\Psi_{\min} = 1.5 / 0.80 = 1.875$ (e.g., $\lambda = 2.0$) enforces the stricter non-positive reward threshold $R < 0 < \tau$:
 \begin{equation}
-    R(C_t, g_i, a_t, C'_{t+1}) \le \alpha \Phi_{\max} - \lambda \Psi_{\min} = 1.5 - 1.6 = -0.10 < \tau = 0.15.
+    R(C_t, g_i, a_t, C'_{t+1}) \le \alpha \Phi_{\max} - \lambda \Psi_{\min} = 1.5 - 1.6 = -0.10 < 0 < \tau = 0.15.
 \end{equation}
 Consequently, Algorithm~\ref{alg:cmac} rejects every destructive transition and preserves $A(C_{t+1}) \supseteq A(C_t)$ monotonically across all steps, matching the empirical transition at $\lambda^* = 1.875$ in Fig.~\ref{fig:sensitivity}.
 
@@ -410,7 +448,7 @@ Liu, H., Zaharia, M., \& Abbeel, P. (2024). Ring attention with blockwise transf
 Packer, C., Wooders, S., Lin, K., Fang, V., Patil, S.~G., Stoica, I., \& Gonzalez, J.~E. (2023). MemGPT: Towards LLMs as operating systems. arXiv:2310.08560. \url{https://doi.org/10.48550/arXiv.2310.08560}
 
 \bibitem{nii1986blackboard}
-Nii, H.~P. (1986). The blackboard model of problem solving and the evolution of blackboard architectures. \textit{AI Magazine}, 7(2), 38--53.
+Nii, H.~P. (1986). The blackboard model of problem solving and the evolution of blackboard architectures. \textit{AI Magazine}, 7(2), 38--53. \url{https://doi.org/10.1609/aimag.v7i2.537}
 
 \bibitem{alshiekh2018shielding}
 Alshiekh, M., Bloem, R., Ehlers, R., K{\"o}nighofer, B., Niekum, S., \& Topcu, U. (2018). Safe reinforcement learning via shielding. In \textit{AAAI}, 2669--2678. \url{https://doi.org/10.1609/aaai.v32i1.11797}
@@ -470,13 +508,13 @@ Schrittwieser, J., Antonoglou, I., Hubert, T., Simonyan, K., Sifre, L., Schmitt,
 Hafner, D., Pasukonis, J., Ba, J., \& Lillicrap, T.~P. (2025). Mastering diverse control tasks through world models. \textit{Nature}, 640, 647--653. \url{https://doi.org/10.1038/s41586-025-08744-2}
 
 \bibitem{sutton2018rl}
-Sutton, R.~S., \& Barto, A.~G. (2018). \textit{Reinforcement Learning: An Introduction} (2nd ed.). MIT Press.
+Sutton, R.~S., \& Barto, A.~G. (2018). \textit{Reinforcement Learning: An Introduction} (2nd ed.). MIT Press. ISBN 978-0262039246.
 
 \bibitem{schulman2015trpo}
 Schulman, J., Levine, S., Abbeel, P., Jordan, M., \& Moritz, P. (2015). Trust region policy optimization. In \textit{ICML}, PMLR 37, 1889--1897. \url{https://doi.org/10.48550/arXiv.1502.05477}
 
 \bibitem{schulman2016gae}
-Schulman, J., Moritz, P., Levine, S., Jordan, M., \& Abbeel, P. (2016). High-dimensional continuous control using generalized advantage estimation. In \textit{ICLR}.
+Schulman, J., Moritz, P., Levine, S., Jordan, M., \& Abbeel, P. (2016). High-dimensional continuous control using generalized advantage estimation. In \textit{ICLR}. \url{https://doi.org/10.48550/arXiv.1506.02438}
 
 \bibitem{schulman2017ppo}
 Schulman, J., Wolski, F., Dhariwal, P., Radford, A., \& Klimov, O. (2017). Proximal policy optimization algorithms. arXiv:1707.06347. \url{https://doi.org/10.48550/arXiv.1707.06347}

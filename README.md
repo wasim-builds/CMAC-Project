@@ -17,7 +17,8 @@ Monolithic generative pipelines retain expanding prompt histories, causing quadr
   - **Monolithic+Gate / Flat+Gate:** Verification gating lifts scores from `4.18` / `4.19` (`0.0%–0.1%`) to `9.47 ± 1.13` (`88.2%`, `1,577.0` tokens) and `9.12 ± 1.03` (`80.0%`, `629.1` tokens).
   - **Ablations:** `CMAC_DirectorOnly` (`4.17 ± 0.00`), `CMAC_VerifierOnly` (`4.17 ± 0.00`), `CMAC_PenaltyOnly` (`8.54 ± 2.59`, `75.0%`), proving both verification and dual regression penalties are required.
 - **Component Scaling ($K \in \{6, 12, 18\}$, 8 seeds):** Under `12` and `18` components, `Monolithic+Gate` (`3.18`, `3.07`) and `Flat+Gate` (`3.15`, `3.07`) collapse to `0.0%` success, whereas `CMAC_Full` sustains `9.99 ± 0.01` (`100.0%`) at $K{=}12$ and `9.15 ± 2.33` (`87.5%`) at $K{=}18$.
-- **Real Local LLM Synthesis (`llama3.2:3b`, 3 Python modules, 12 unit tests):** Stateless gated execution raises unit-test pass rates from `33.3%` (`Monolithic`, `6,318.3` tokens; `SlidingWindow`, `5,075.0` tokens) to `83.3%` (`Flat+Gate`, `1,892.3` tokens) and `66.7%` (`CMAC`, `1,295.7` tokens; `79.5%` token reduction vs. `Monolithic`, `0` syntax errors).
+- **Real Local LLM Synthesis (`llama3.2:3b`, 8 Python modules, 40 unit tests):** Stateless gated execution eliminates all syntax errors (`0` vs. `14`) and raises mean module pass rates from `18.8%` (`Monolithic`, `13,524.6` tokens; `SlidingWindow`, `9,897.4` tokens) to `65.6%` (`Flat+Gate`, `4,174.5` tokens, `25.0%` full-module success) and `62.5%` (`CMAC`, `1,454.1` tokens, `37.5%` full-module success; `89.2%` token reduction vs. `Monolithic`, `65.2%` vs. `Flat+Gate`), while signature-only serialization (`CMAC+Sig`) drops to `37.5%` with `36` regressions.
+- **Targeted Controls (`src/run_extensions.py` & `src/results_extensions.json`):** Extending `Flat+Gate` fivefold to `100,000` steps at $K{=}12$ still plateaus at `3.70 ± 0.13` (`0.0%` success, `92.5%` gate rejections), and partial-dependency ablations ($p_{\mathrm{obs}} \in \{0.0, 0.25, 1.0\}$) show `CMAC_ScriptedDir` collapses (`3.18`–`3.29`) when edges are latent/partial while `CMAC_Full` retains `10.00 ± 0.00` (`100.0%`).
 
 ---
 
@@ -38,26 +39,32 @@ python3 src/simulation.py
 ```
 *Writes `src/results_all.json`, `src/results_variance.json`, and `src/training_logs.txt`.*
 
-### 3. Run the Local LLM Python Module Synthesis Benchmark (Requires Ollama + `llama3.2:3b`)
+### 3. Run Targeted Extension Controls (100k Budget Check & Partial-Dependency Ablation)
+```bash
+python3 src/run_extensions.py
+```
+*Writes `src/results_extensions.json`.*
+
+### 4. Run the Local LLM Python Module Synthesis Benchmark (Requires Ollama + `llama3.2:3b`)
 ```bash
 ollama pull llama3.2:3b
 python3 src/llm_eval.py
 ```
-*Writes `src/results_llm.json`.*
+*Writes `src/results_llm.json` (checkpointed in `src/results_llm_ckpt.json`).*
 
-### 4. Regenerate All Publication Figures (`Fig1`–`Fig7`)
+### 5. Regenerate All Publication Figures (`Fig1`–`Fig8`)
 ```bash
 python3 src/plot_results.py
 ```
-*Writes vector EPS files `paper/Fig1.eps`–`paper/Fig7.eps` and 300-DPI PNG previews `paper/graphs/Fig1.png`–`paper/graphs/Fig7.png`.*
+*Writes vector EPS files `paper/Fig1.eps`–`paper/Fig8.eps` and 300-DPI PNG previews `paper/graphs/Fig1.png`–`paper/graphs/Fig8.png`.*
 
 ---
 
 ## Manuscript & Overleaf Submission Files
-- [paper/main.tex](paper/main.tex) — Full 18-page Springer Nature (`sn-jnl.cls`, `sn-mathphys-num`) JAAMAS manuscript.
+- [paper/main.tex](paper/main.tex) — Full 21-page Springer Nature (`sn-jnl.cls`, `sn-mathphys-num`) JAAMAS manuscript.
 - [paper/information_sheet.tex](paper/information_sheet.tex) — Mandatory 2-page JAAMAS submission Information Sheet.
 - [CMAC_Overleaf_Springer.zip](CMAC_Overleaf_Springer.zip) — Ready-to-upload Overleaf archive (`New Project -> Upload Project`, Compiler: `pdfLaTeX`).
-- `paper/Fig1.eps`–`Fig7.eps` — Vector EPS figures formatted to JAAMAS artwork guidelines.
+- `paper/Fig1.eps`–`paper/Fig8.eps` — Vector EPS figures formatted to JAAMAS artwork guidelines.
 
 ---
 

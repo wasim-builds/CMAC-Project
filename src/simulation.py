@@ -931,7 +931,7 @@ def run_architecture(
     slip_rate: float = 0.10,
     record_curves: bool = True,
 ) -> dict:
-    """Train on randomized training DAGs and evaluate greedy policy on 100 held-out DAGs."""
+    """Train on randomized training DAGs and evaluate greedy policy on 60 held-out DAGs."""
     torch.set_num_threads(1)
     random.seed(seed)
     np.random.seed(seed)
@@ -946,7 +946,6 @@ def run_architecture(
     eval_tasks = [TaskSpec.sample("dom" if i % 2 == 0 else "ast", num_slots, eval_rng) for i in range(60)]
 
     w_obs_dim = num_slots * 3 + 2
-    d_obs_dim = num_slots * 2 + 2
     uses_director = mode.startswith("CMAC") or mode == "Oracle_Gate"
     learned_director = mode in ("CMAC_Full", "CMAC_DirectorOnly", "CMAC_VerifierOnly", "CMAC_PenaltyOnly")
     is_mono = mode in ("Monolithic", "Monolithic_Gate")

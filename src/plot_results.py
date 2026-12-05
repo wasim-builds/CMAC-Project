@@ -41,6 +41,13 @@ C_SKY = "#56B4E9"
 C_GREY = "#666666"
 
 
+def clipped_yerr(means, stds, lo: float = 0.0, hi: float = 10.0):
+    """Clip symmetric SD error bars to the valid cohesion domain [lo, hi]."""
+    m = np.asarray(means, dtype=float)
+    s = np.asarray(stds, dtype=float)
+    return [np.minimum(s, np.maximum(0.0, m - lo)), np.minimum(s, np.maximum(0.0, hi - m))]
+
+
 def save_fig(fig, paper_dir: str, graphs_dir: str, name: str) -> None:
     """Save figure as vector EPS in paper/ and 300-DPI PNG in paper/graphs/."""
     eps_path = os.path.join(paper_dir, f"{name}.eps")
@@ -85,17 +92,17 @@ def main() -> None:
     colors = [c for _, _, c, _ in ordered]
     hatches = [h for _, _, _, h in ordered]
 
-    bars = ax.bar(x, means, yerr=stds, capsize=4, width=0.62, color=colors, edgecolor="black", linewidth=0.8, zorder=3)
+    bars = ax.bar(x, means, yerr=clipped_yerr(means, stds), capsize=4, width=0.62, color=colors, edgecolor="black", linewidth=0.8, zorder=3)
     for bar, h in zip(bars, hatches):
         bar.set_hatch(h)
 
     ax.set_xticks(x)
     ax.set_xticklabels([lbl for lbl, _, _, _ in ordered])
     ax.set_ylabel("Held-Out Cohesion Score (0-10)")
-    ax.set_ylim(0, 12.2)
+    ax.set_ylim(0, 11.4)
     ax.grid(axis="y", linestyle="--", alpha=0.35)
     for idx, (m, s) in enumerate(zip(means, stds)):
-        ax.text(idx, m + s + 0.2, f"{m:.2f}", ha="center", va="bottom", fontweight="bold", fontsize=8.5)
+        ax.text(idx, min(10.0, m + s) + 0.2, f"{m:.2f}", ha="center", va="bottom", fontweight="bold", fontsize=8.5)
     save_fig(fig, paper_dir, graphs_dir, "Fig1")
 
     # ------------------------------------------------------------------
@@ -205,6 +212,12 @@ def main() -> None:
     # ------------------------------------------------------------------
     # Fig. 5: Component Scaling (K in {6, 12, 18}, 8 Seeds)
     # ------------------------------------------------------------------
+    ext_path = os.path.join(here, "results_extensions.json")
+    ext_data = None
+    if os.path.exists(ext_path):
+        with open(ext_path, "r") as f:
+            ext_data = json.load(f)
+
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.2, 4.0))
     ks = [6, 12, 18]
     scaling = data["scaling"]
@@ -217,15 +230,23 @@ def main() -> None:
     for lbl, key, col, marker, ls in scale_arms:
         ys = [scaling[str(k)][key]["mean_score"] for k in ks]
         ye = [scaling[str(k)][key]["std_score"] for k in ks]
-        ax1.errorbar(ks, ys, yerr=ye, label=lbl, color=col, marker=marker, linestyle=ls, linewidth=2.0, capsize=4)
+        ax1.errorbar(ks, ys, yerr=clipped_yerr(ys, ye), label=lbl, color=col, marker=marker, linestyle=ls, linewidth=2.0, capsize=4)
 
         yt = [scaling[str(k)][key]["mean_total_tokens"] for k in ks]
         ax2.plot(ks, yt, label=lbl, color=col, marker=marker, linestyle=ls, linewidth=2.0)
 
+    if ext_data and "scripted_dir_scaling" in ext_data:
+        sd_sc = ext_data["scripted_dir_scaling"]
+        ys_sd = [sd_sc[str(k)]["mean_score"] for k in ks]
+        ye_sd = [sd_sc[str(k)]["std_score"] for k in ks]
+        yt_sd = [sd_sc[str(k)]["mean_total_tokens"] for k in ks]
+        ax1.errorbar(ks, ys_sd, yerr=clipped_yerr(ys_sd, ye_sd), label="CMAC (Scripted Dir.)", color=C_SKY, marker="P", linestyle=(0, (5, 2)), linewidth=1.8, capsize=4)
+        ax2.plot(ks, yt_sd, label="CMAC (Scripted Dir.)", color=C_SKY, marker="P", linestyle=(0, (5, 2)), linewidth=1.8)
+
     ax1.set_xticks(ks)
     ax1.set_xlabel("Component Count K")
     ax1.set_ylabel("Held-Out Cohesion Score (0-10)")
-    ax1.set_ylim(2.2, 11.8)
+    ax1.set_ylim(2.2, 10.8)
     ax1.grid(True, linestyle="--", alpha=0.35)
     ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=2, frameon=True, fontsize=8)
 
@@ -244,11 +265,11 @@ def main() -> None:
     lams = [float(k) for k in lam_sw.keys()]
     lam_m = [lam_sw[str(lv)]["mean_score"] for lv in lams]
     lam_s = [lam_sw[str(lv)]["std_score"] for lv in lams]
-    ax1.errorbar(lams, lam_m, yerr=lam_s, color=C_BLUE, marker="o", linewidth=2.0, capsize=4, label="CMAC (Full HRL)")
+    ax1.errorbar(lams, lam_m, yerr=clipped_yerr(lam_m, lam_s), color=C_BLUE, marker="o", linewidth=2.0, capsize=4, label="CMAC (Full HRL)")
     ax1.axvline(1.875, color=C_VERMILION, linestyle="--", linewidth=1.4, label=r"Analytical Threshold $\lambda^* = 1.875$")
     ax1.set_xlabel(r"Destruction Penalty Weight $\lambda$")
     ax1.set_ylabel("Held-Out Cohesion Score (0-10)")
-    ax1.set_ylim(3.5, 11.0)
+    ax1.set_ylim(3.5, 10.6)
     ax1.grid(True, linestyle="--", alpha=0.35)
     ax1.legend(loc="lower right", frameon=True, fontsize=8)
 
@@ -261,29 +282,71 @@ def main() -> None:
     ]:
         sm = [slip_sw[str(sr)][key]["mean_score"] for sr in slips]
         ss = [slip_sw[str(sr)][key]["std_score"] for sr in slips]
-        ax2.errorbar([s * 100 for s in slips], sm, yerr=ss, label=lbl, color=col, marker=marker, linestyle=ls, linewidth=2.0, capsize=4)
+        ax2.errorbar([s * 100 for s in slips], sm, yerr=clipped_yerr(sm, ss), label=lbl, color=col, marker=marker, linestyle=ls, linewidth=2.0, capsize=4)
     ax2.set_xlabel("Stochastic Execution Slip Rate (%)")
     ax2.set_ylabel("Held-Out Cohesion Score (0-10)")
-    ax2.set_ylim(3.5, 11.0)
+    ax2.set_ylim(3.5, 10.6)
     ax2.grid(True, linestyle="--", alpha=0.35)
     ax2.legend(loc="lower left", frameon=True, fontsize=8)
     save_fig(fig, paper_dir, graphs_dir, "Fig6")
 
     # ------------------------------------------------------------------
-    # Fig. 7 (optional if results_llm.json exists): Real Ollama LLM Benchmark
+    # Fig. 7 (optional if results_extensions.json exists): Director Necessity & 100k K=12 Check
+    # ------------------------------------------------------------------
+    if ext_data:
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.2, 4.0))
+        p_keys = ["0.0", "0.25", "1.0"]
+        p_labels = ["0% Obs.\n(Latent)", "25% Obs.\n(Partial)", "100% Obs.\n(Explicit)"]
+        p_ab = ext_data["partial_dep_ablation"]
+        xp = np.arange(len(p_keys))
+        w = 0.34
+        full_m = [p_ab[k]["CMAC_Full"]["mean_score"] for k in p_keys]
+        full_s = [p_ab[k]["CMAC_Full"]["std_score"] for k in p_keys]
+        scr_m = [p_ab[k]["CMAC_ScriptedDir"]["mean_score"] for k in p_keys]
+        scr_s = [p_ab[k]["CMAC_ScriptedDir"]["std_score"] for k in p_keys]
+
+        b_full = ax1.bar(xp - w / 2, full_m, yerr=clipped_yerr(full_m, full_s), width=w, capsize=4, label="CMAC (Learned SMDP Dir.)", color=C_BLUE, edgecolor="black", linewidth=0.8, zorder=3)
+        b_scr = ax1.bar(xp + w / 2, scr_m, yerr=clipped_yerr(scr_m, scr_s), width=w, capsize=4, label="CMAC (Scripted Topo. Dir.)", color=C_VERMILION, hatch="//", edgecolor="black", linewidth=0.8, zorder=3)
+        ax1.set_xticks(xp)
+        ax1.set_xticklabels(p_labels)
+        ax1.set_ylabel("Held-Out Cohesion Score (0-10)")
+        ax1.set_ylim(0, 11.4)
+        ax1.grid(axis="y", linestyle="--", alpha=0.35)
+        ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=2, frameon=True, fontsize=8)
+        for idx, (mf, ms) in enumerate(zip(full_m, scr_m)):
+            ax1.text(idx - w / 2, min(10.0, mf + full_s[idx]) + 0.2, f"{mf:.2f}", ha="center", va="bottom", fontweight="bold", fontsize=8.5)
+            ax1.text(idx + w / 2, min(10.0, ms + scr_s[idx]) + 0.2, f"{ms:.2f}", ha="center", va="bottom", fontweight="bold", fontsize=8.5)
+
+        fg_ext = ext_data["flat_gate_100k_k12"]
+        ep_pts = np.array(fg_ext["epoch_points"]) / 1000.0
+        fg_curve = np.array(fg_ext["mean_curve"]) * 10.0
+        ax2.plot(ep_pts, fg_curve, color=C_GREEN, marker="s", markersize=4, linewidth=2.0, label="Flat + Gate (K=12, 100k steps)")
+        ax2.axhline(9.99, color=C_BLUE, linestyle="--", linewidth=1.8, label="CMAC_Full (K=12 @ 20k: 9.99)")
+        ax2.axhline(8.50, color=C_GREY, linestyle=":", linewidth=1.4, label="Success Threshold (8.50)")
+        ax2.set_xlabel("Environment Training Steps (Thousands)")
+        ax2.set_ylabel("Held-Out Cohesion Score (0-10)")
+        ax2.set_ylim(2.5, 10.8)
+        ax2.grid(True, linestyle="--", alpha=0.35)
+        ax2.legend(loc="center right", frameon=True, fontsize=8)
+        save_fig(fig, paper_dir, graphs_dir, "Fig7")
+
+    # ------------------------------------------------------------------
+    # Fig. 8 (optional if results_llm.json exists): Real Ollama LLM Benchmark
     # ------------------------------------------------------------------
     llm_path = os.path.join(here, "results_llm.json")
     if os.path.exists(llm_path):
         with open(llm_path, "r") as f:
             llm_data = json.load(f)
         lsum = llm_data["summary"]
-        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.0, 4.0))
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.4, 4.0))
         a_list = [
             ("Monolithic", "Monolithic", C_PURPLE, "++"),
             ("Sliding\nWindow", "SlidingWindow", C_ORANGE, "xx"),
             ("Flat\n+ Gate", "Flat_Gate", C_GREEN, "//"),
             ("CMAC\n(Ours)", "CMAC", C_BLUE, ""),
         ]
+        if "CMAC_Sig" in lsum:
+            a_list.append(("CMAC\n+ Sig.", "CMAC_Sig", C_SKY, ".."))
         x = np.arange(len(a_list))
         pass_pct = [lsum[k]["mean_pass_rate"] * 100 for _, k, _, _ in a_list]
         toks = [lsum[k]["mean_total_tokens"] for _, k, _, _ in a_list]
@@ -299,7 +362,7 @@ def main() -> None:
         ax1.set_ylim(0, 115)
         ax1.grid(axis="y", linestyle="--", alpha=0.35)
         for i, v in enumerate(pass_pct):
-            ax1.text(i, v + 2.5, f"{v:.1f}%", ha="center", va="bottom", fontweight="bold", fontsize=9)
+            ax1.text(i, v + 2.5, f"{v:.1f}%", ha="center", va="bottom", fontweight="bold", fontsize=8.5)
 
         b2 = ax2.bar(x, toks, width=0.55, color=cols, edgecolor="black", linewidth=0.8)
         for b, h in zip(b2, hats):
@@ -310,8 +373,8 @@ def main() -> None:
         ax2.set_ylim(0, max(toks) * 1.18)
         ax2.grid(axis="y", linestyle="--", alpha=0.35)
         for i, v in enumerate(toks):
-            ax2.text(i, v + max(toks) * 0.025, f"{v:.0f}", ha="center", va="bottom", fontweight="bold", fontsize=9)
-        save_fig(fig, paper_dir, graphs_dir, "Fig7")
+            ax2.text(i, v + max(toks) * 0.025, f"{int(v + 0.5)}", ha="center", va="bottom", fontweight="bold", fontsize=8.5)
+        save_fig(fig, paper_dir, graphs_dir, "Fig8")
 
 
 if __name__ == "__main__":
