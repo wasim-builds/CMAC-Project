@@ -59,10 +59,19 @@ def run_partial_dep_task(args):
             topo_order=[int(x) for x in tier_order],
         )
 
-    def role_tier_vec(task: sim.TaskSpec) -> np.ndarray:
+    # Fixed non-monotonic permutation so one-hot role columns carry zero ordinal rank cues
+    _UNORDERED_PERM = [3, 0, 5, 1, 4, 2]
+
+    def role_onehot_mat(task: sim.TaskSpec) -> np.ndarray:
         pool = sim.DOM_POOL if task.domain == "dom" else sim.AST_POOL
         idx_map = {name: i for i, name in enumerate(pool)}
-        return np.array([idx_map[s] / max(1.0, float(task.num_slots - 1)) for s in task.slots], dtype=np.float32)
+        k = task.num_slots
+        mat = np.zeros((k, k), dtype=np.float32)
+        for slot_i, role_name in enumerate(task.slots):
+            raw_idx = idx_map[role_name]
+            perm_idx = _UNORDERED_PERM[raw_idx] if k == len(_UNORDERED_PERM) else raw_idx
+            mat[slot_i, perm_idx] = 1.0
+        return mat
 
     def build_partial_dir_obs(canvas: sim.CanvasState, obs_parents: Dict[int, List[int]], step_idx: int) -> np.ndarray:
         k = canvas.task.num_slots
@@ -73,14 +82,32 @@ def run_partial_dep_task(args):
         out_deg /= max(1.0, float(k))
         dom_f = 1.0 if canvas.task.domain == "dom" else 0.0
         step_f = step_idx / float(max_steps)
-        tiers = role_tier_vec(canvas.task)
-        feats = np.zeros((k, 7), dtype=np.float32)
+        role_oh = role_onehot_mat(canvas.task)
+        feats = np.zeros((k, 6 + k), dtype=np.float32)
         for i in range(k):
             aligned = 1.0 if canvas.nodes.get(i, {}).get("aligned", False) else 0.0
             draft = 1.0 if (i in canvas.nodes and not canvas.nodes[i].get("aligned", False)) else 0.0
             ready = 1.0 if (aligned == 0.0 and all(canvas.nodes.get(p, {}).get("aligned", False) for p in obs_parents[i])) else 0.0
-            feats[i] = [aligned, draft, ready, out_deg[i], tiers[i], dom_f, step_f]
+            feats[i, :6] = [aligned, draft, ready, out_deg[i], dom_f, step_f]
+            feats[i, 6:] = role_oh[i]
         return feats
+
+    def build_partial_worker_obs(
+        canvas: sim.CanvasState,
+        obs_parents: Dict[int, List[int]],
+        goal_idx: int,
+        step_idx: int,
+    ) -> np.ndarray:
+        k = canvas.task.num_slots
+        state_vec = sim.slot_feature_vector(canvas)
+        ready_vec = np.zeros(k, dtype=np.float32)
+        for idx in range(k):
+            already = canvas.nodes.get(idx, {}).get("aligned", False)
+            ready_vec[idx] = 1.0 if (not already and all(canvas.nodes.get(p, {}).get("aligned", False) for p in obs_parents[idx])) else 0.0
+        goal_vec = np.zeros(k, dtype=np.float32)
+        goal_vec[goal_idx] = 1.0
+        meta = np.array([1.0 if canvas.task.domain == "dom" else 0.0, step_idx / float(max_steps)], dtype=np.float32)
+        return np.concatenate([state_vec, ready_vec, goal_vec, meta])
 
     def sample_obs_parents(task: sim.TaskSpec, rng: np.random.Generator) -> Dict[int, List[int]]:
         obs_p: Dict[int, List[int]] = {i: [] for i in range(task.num_slots)}
@@ -123,7 +150,7 @@ def run_partial_dep_task(args):
     director_model = None
     director_opt = None
     if mode == "CMAC_Full":
-        director_model = sim.PointerDirectorActorCritic(slot_feat_dim=7, hidden=48)
+        director_model = sim.PointerDirectorActorCritic(slot_feat_dim=6 + num_slots, hidden=48)
         director_opt = optim.Adam(director_model.parameters(), lr=1e-3)
 
     def run_ep(task: sim.TaskSpec, ep_rng: np.random.Generator, greedy: bool) -> dict:
@@ -179,7 +206,7 @@ def run_partial_dep_task(args):
 
             _, canvas_tok = sim.serialize_canvas(canvas)
             total_tok += canvas_tok + 12
-            obs_w = sim.build_worker_obs(canvas, cur_goal, step, max_steps)
+            obs_w = build_partial_worker_obs(canvas, obs_parents, cur_goal, step)
             with torch.no_grad():
                 logits, val_w = worker_model(torch.tensor(obs_w, dtype=torch.float32).unsqueeze(0))
                 dist_w = torch.distributions.Categorical(logits=logits.squeeze(0))
@@ -278,33 +305,49 @@ def _partial_worker(args):
 
 
 def main():
+    import sys
+    partial_only = "--partial-only" in sys.argv[1:]
     t0 = time.time()
+    here = os.path.dirname(os.path.abspath(__file__))
+    out_path = os.path.join(here, "results_extensions.json")
     scale_seeds = list(range(42, 50))  # same 8 seeds as simulation.py scaling
 
-    print("[1/3] Running CMAC_ScriptedDir scaling across K in {6, 12, 18} (8 seeds)...", flush=True)
-    sd_tasks = []
-    for k_val in (6, 12, 18):
-        steps = 15000 if k_val == 6 else (20000 if k_val == 12 else 24000)
-        for s in scale_seeds:
-            sd_tasks.append(("CMAC_ScriptedDir", s, k_val, steps, 1.5, 2.0, 0.6, 0.4, 0.15, 0.10, False))
-    sd_raw = {6: [], 12: [], 18: []}
-    with ProcessPoolExecutor(max_workers=min(8, os.cpu_count() or 4)) as ex:
-        for res in ex.map(sim._worker_task, sd_tasks):
-            sd_raw[res["num_slots"]].append(res)
-    sd_summary = {str(k): sim.summarize_mode(sd_raw[k]) for k in (6, 12, 18)}
-    for k in ("6", "12", "18"):
-        s = sd_summary[k]
-        print(f"  CMAC_ScriptedDir K={k:>2s}: {s['mean_score']:.2f}+/-{s['std_score']:.2f}, succ={s['mean_success_rate']*100:.1f}%, tok={s['mean_total_tokens']:.1f}", flush=True)
+    if partial_only and os.path.exists(out_path):
+        with open(out_path, "r") as f:
+            prev = json.load(f)
+        sd_summary = prev["scripted_dir_scaling"]
+        fg100_block = prev["flat_gate_100k_k12"]
+        print("[1-2/3] Reusing existing scripted_dir_scaling & flat_gate_100k_k12 from results_extensions.json.", flush=True)
+    else:
+        print("[1/3] Running CMAC_ScriptedDir scaling across K in {6, 12, 18} (8 seeds)...", flush=True)
+        sd_tasks = []
+        for k_val in (6, 12, 18):
+            steps = 15000 if k_val == 6 else (20000 if k_val == 12 else 24000)
+            for s in scale_seeds:
+                sd_tasks.append(("CMAC_ScriptedDir", s, k_val, steps, 1.5, 2.0, 0.6, 0.4, 0.15, 0.10, False))
+        sd_raw = {6: [], 12: [], 18: []}
+        with ProcessPoolExecutor(max_workers=min(8, os.cpu_count() or 4)) as ex:
+            for res in ex.map(sim._worker_task, sd_tasks):
+                sd_raw[res["num_slots"]].append(res)
+        sd_summary = {str(k): sim.summarize_mode(sd_raw[k]) for k in (6, 12, 18)}
+        for k in ("6", "12", "18"):
+            s = sd_summary[k]
+            print(f"  CMAC_ScriptedDir K={k:>2s}: {s['mean_score']:.2f}+/-{s['std_score']:.2f}, succ={s['mean_success_rate']*100:.1f}%, tok={s['mean_total_tokens']:.1f}", flush=True)
 
-    print("\n[2/3] Running Flat_Gate extended 100k-step check at K=12 (8 seeds)...", flush=True)
-    fg100_tasks = [("Flat_Gate", s, 12, 100000, 1.5, 2.0, 0.6, 0.4, 0.15, 0.10, True) for s in scale_seeds]
-    fg100_runs = []
-    with ProcessPoolExecutor(max_workers=min(8, os.cpu_count() or 4)) as ex:
-        for res in ex.map(sim._worker_task, fg100_tasks):
-            fg100_runs.append(res)
-    fg100_runs.sort(key=lambda r: r["seed"])
-    fg100_sum = sim.summarize_mode(fg100_runs)
-    print(f"  Flat_Gate @ 100k (K=12): {fg100_sum['mean_score']:.2f}+/-{fg100_sum['std_score']:.2f}, succ={fg100_sum['mean_success_rate']*100:.1f}%, tok={fg100_sum['mean_total_tokens']:.1f}", flush=True)
+        print("\n[2/3] Running Flat_Gate extended 100k-step check at K=12 (8 seeds)...", flush=True)
+        fg100_tasks = [("Flat_Gate", s, 12, 100000, 1.5, 2.0, 0.6, 0.4, 0.15, 0.10, True) for s in scale_seeds]
+        fg100_runs = []
+        with ProcessPoolExecutor(max_workers=min(8, os.cpu_count() or 4)) as ex:
+            for res in ex.map(sim._worker_task, fg100_tasks):
+                fg100_runs.append(res)
+        fg100_runs.sort(key=lambda r: r["seed"])
+        fg100_sum = sim.summarize_mode(fg100_runs)
+        fg100_block = {
+            "summary": fg100_sum,
+            "epoch_points": fg100_runs[0]["epoch_points"],
+            "mean_curve": [float(x) for x in np.mean([r["cohesion_curve"] for r in fg100_runs], axis=0)],
+        }
+        print(f"  Flat_Gate @ 100k (K=12): {fg100_sum['mean_score']:.2f}+/-{fg100_sum['std_score']:.2f}, succ={fg100_sum['mean_success_rate']*100:.1f}%, tok={fg100_sum['mean_total_tokens']:.1f}", flush=True)
 
     print("\n[3/3] Running Latent/Partial Dependency Director ablation (p_obs in {0.0, 0.25, 1.0}, K=6, 20 seeds)...", flush=True)
     seeds_20 = list(range(42, 62))
@@ -349,16 +392,11 @@ def main():
 
     out = {
         "scripted_dir_scaling": sd_summary,
-        "flat_gate_100k_k12": {
-            "summary": fg100_sum,
-            "epoch_points": fg100_runs[0]["epoch_points"],
-            "mean_curve": [float(x) for x in np.mean([r["cohesion_curve"] for r in fg100_runs], axis=0)],
-        },
+        "flat_gate_100k_k12": fg100_block,
         "partial_dep_ablation": partial_summary,
         "runtime_seconds": round(time.time() - t0, 2),
     }
-    here = os.path.dirname(os.path.abspath(__file__))
-    with open(os.path.join(here, "results_extensions.json"), "w") as f:
+    with open(out_path, "w") as f:
         json.dump(out, f, indent=2)
     print(f"\nSaved src/results_extensions.json in {out['runtime_seconds']}s.")
 

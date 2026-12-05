@@ -162,7 +162,7 @@ def main() -> None:
     )
     ax.set_xticks(x)
     ax.set_xticklabels([lbl for lbl, _ in tok_arms])
-    ax.set_ylabel("Processed Context Tokens per Episode")
+    ax.set_ylabel("Est. Serialization Tokens per Episode")
     ax.set_ylim(0, max(tot + tot_std) * 1.18)
     ax.grid(axis="y", linestyle="--", alpha=0.35)
     ax.legend(loc="upper right", frameon=True)
@@ -252,7 +252,7 @@ def main() -> None:
 
     ax2.set_xticks(ks)
     ax2.set_xlabel("Component Count K")
-    ax2.set_ylabel("Tokens per Episode")
+    ax2.set_ylabel("Est. Serialization Tokens per Episode")
     ax2.grid(True, linestyle="--", alpha=0.35)
     ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=2, frameon=True, fontsize=8)
     save_fig(fig, paper_dir, graphs_dir, "Fig5")
